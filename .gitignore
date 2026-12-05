@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 .ruff_cache/
 comfyui_app/test_results/
+.env
+.env.*
+!.env.example

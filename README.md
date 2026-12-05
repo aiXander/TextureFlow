@@ -71,7 +71,8 @@ uv run tools/look.py results/run/smoke/output_video.mp4    # one video → one c
 ```
 
 The commands in this repo pass `--env wzrd`, the Modal environment it runs in; use your own. The weights volume is
-filled by `comfyui_app/app.py::download_models`. Local GPU setup: [`docs/reference/local-gpu.md`](docs/reference/local-gpu.md).
+filled by `comfyui_app/app.py::download_models`. Optional download keys (`CIVITAI_TOKEN`, `HF_TOKEN`) go in a
+gitignored `.env`: copy [`.env.example`](.env.example). Local GPU setup: [`docs/reference/local-gpu.md`](docs/reference/local-gpu.md).
 
 This is a personal lab, shared as-is: expect sharp edges, opinionated defaults, and docs written mostly for the
 coding agents that work on it (start at [`CLAUDE.md`](CLAUDE.md) if you're one).

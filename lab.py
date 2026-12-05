@@ -34,6 +34,9 @@ if modal.is_local():
     sys.path.insert(0, str(ROOT))
 try:  # absent only during the image build: run_function imports this file before tflab is mounted
     from tflab import cases, contract, stack
+    from tflab.env import load_env
+
+    load_env()  # repo .env: CIVITAI_TOKEN for fetch_weights' Secret below (no-op in the container)
 except ModuleNotFoundError:
     cases = contract = stack = None
 # The image's install layers (one home: tflab/stack.py, which the local desktop setup runs too). The strings only

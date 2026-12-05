@@ -284,6 +284,7 @@ Modal auth: the `aixander` workspace profile (`uv run modal profile current`), w
 
 ```bash
 uv sync                                                          # local env: modal + pyyaml + ruff
+cp .env.example .env                                             # optional CIVITAI_TOKEN / HF_TOKEN (gitignored; tflab/env.py loads it). Never commit a key
 uv run modal run --env wzrd lab.py::run --case smoke             # one render → results/run/smoke/ (4 mp4s + result.json with stage_s)
 uv run modal run --env wzrd lab.py::run --case pose_person --gpu H100   # any case in tflab/cases.py, any Modal GPU
 uv run modal run --env wzrd lab.py::ab --label <what-changed>   # THE fast loop: quick suite (2 renders) on the lab only vs stored baselines → results/ab/<stamp>/overview.png

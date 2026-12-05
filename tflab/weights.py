@@ -101,6 +101,9 @@ def run(fetch: bool, rehash: bool) -> int:
 
 
 def main() -> None:
+    from tflab.env import load_env
+
+    load_env()  # repo .env: HF_TOKEN
     ap = argparse.ArgumentParser(prog="python -m tflab.weights")
     ap.add_argument("cmd", choices=["fetch", "verify"])
     ap.add_argument("--verify", action="store_true", help="fetch: also re-hash files already present")
