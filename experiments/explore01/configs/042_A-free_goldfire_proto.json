@@ -1,0 +1,41 @@
+{
+  "id": "042_A-free_goldfire_proto",
+  "group": "A-free",
+  "tier": 1,
+  "intent": "free run, palette goldfire, concentric_circles_outwards, checkpoint proto",
+  "varies": {
+    "base_model": "SD15/protogenV22Anime_protogenV22.safetensors"
+  },
+  "anchor": null,
+  "est_s": 297,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/protogenV22Anime_protogenV22.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "mapping_mode": "concentric_circles_outwards",
+    "seed": 2002,
+    "images": [
+      "ripples.jpg",
+      "lava.jpg",
+      "foam.jpg"
+    ],
+    "output_width": 1280,
+    "output_height": 720
+  },
+  "files": {
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "ripples.jpg": "test_inputs/style_images/462f97a1c7b798a779345a7274594fcc.jpg"
+  }
+}

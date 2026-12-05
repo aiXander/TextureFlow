@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TextureFlow Next Steps</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a projection-booth logbook — dark field (black = no light), one column of findings grouped by what they buy, sticky review bar. */
+:root {
+  --bg: #f4f3ef; --panel: #ffffff; --ink: #17181d; --muted: #5d606c; --line: #dddbd3; --chip: #ecebe5;
+  --speed: #0a7f96; --look: #b0359a; --new: #a56a00; --fix: #c2361f; --swing: #5b48c9;
+  --good: #1f8a4c; --warn: #b07800; --bad: #c2361f;
+  --bar-sample: #0a7f96; --bar-up: #5b48c9; --bar-esr: #b0359a; --bar-rife: #a56a00; --bar-enc: #7a7d88; --bar-rest: #b9bbc3;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0b0c11; --panel: #13151c; --ink: #e9e7e0; --muted: #9a9cab; --line: #262935; --chip: #1c1f28;
+  --speed: #4fd0e6; --look: #ec74d2; --new: #f2b84e; --fix: #ff7a62; --swing: #a597ff;
+  --good: #4fcf86; --warn: #f2b84e; --bad: #ff7a62;
+  --bar-sample: #4fd0e6; --bar-up: #a597ff; --bar-esr: #ec74d2; --bar-rife: #f2b84e; --bar-enc: #8d90a0; --bar-rest: #474a58;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0b0c11; --panel: #13151c; --ink: #e9e7e0; --muted: #9a9cab; --line: #262935; --chip: #1c1f28;
+  --speed: #4fd0e6; --look: #ec74d2; --new: #f2b84e; --fix: #ff7a62; --swing: #a597ff;
+  --good: #4fcf86; --warn: #f2b84e; --bad: #ff7a62;
+  --bar-sample: #4fd0e6; --bar-up: #a597ff; --bar-esr: #ec74d2; --bar-rife: #f2b84e; --bar-enc: #8d90a0; --bar-rest: #474a58;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 2px solid var(--speed); outline-offset: 2px; border-radius: 3px; }
+.wrap { max-width: 980px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; }
+code { font-family: var(--f-mono); font-size: .86em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+
+/* Hero */
+header.hero { padding-block: 48px 28px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: center; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.hero h1 { font-size: clamp(34px, 6vw, 60px); font-weight: 800; line-height: 1.02; letter-spacing: -.02em; margin-block: 12px 16px; }
+.hero p.lede { font-size: 18px; max-width: 62ch; margin: 0; color: var(--ink); }
+.hero p.meta { color: var(--muted); font-size: 13px; margin: 14px 0 0; max-width: 70ch; }
+.rgb { width: 150px; height: 140px; position: relative; isolation: isolate; }
+.rgb span { position: absolute; width: 92px; height: 92px; border-radius: 50%; mix-blend-mode: screen; opacity: .9; }
+.rgb span:nth-child(1) { background: #ff2d55; left: 0; top: 0; }
+.rgb span:nth-child(2) { background: #2dff7a; left: 58px; top: 0; }
+.rgb span:nth-child(3) { background: #2d6bff; left: 29px; top: 48px; }
+:root:not([data-theme="dark"]) .rgb { background: #0b0c11; border-radius: 14px; padding: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .rgb { background: transparent; } }
+.rgb-cap { font: 11px/1.3 var(--f-mono); color: var(--muted); max-width: 150px; margin-top: 6px; }
+
+/* Review bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.bar .in { max-width: 980px; margin: 0 auto; display: flex; gap: 8px 16px; align-items: center; flex-wrap: wrap;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar nav { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.bar nav a { font: 500 12px/1 var(--f-mono); text-decoration: none; padding: 6px 9px; border-radius: 99px; border: 1px solid var(--line); white-space: nowrap; }
+.bar nav a:hover { border-color: var(--muted); }
+.bar nav a i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+.progress { font: 500 12px/1 var(--f-mono); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+button { font: 500 13px/1 var(--f-body); color: var(--ink); background: var(--chip); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+/* Sections */
+section { padding-block: 34px 8px; }
+.sec-head { display: grid; gap: 6px; margin-bottom: 18px; }
+.sec-head h2 { font-size: clamp(24px, 3.4vw, 32px); font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 12px; }
+.sec-head h2 i { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.sec-head p { margin: 0; color: var(--muted); max-width: 72ch; }
+
+.takeaways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.take { border-top: 2px solid var(--ink); padding-top: 12px; }
+.take b { font-family: var(--f-display); font-size: 19px; line-height: 1.2; display: block; margin-bottom: 6px; }
+.take p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Chart */
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+.row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 76px; gap: 12px; align-items: center; margin-bottom: 14px; }
+.row .lab { font-size: 13px; line-height: 1.3; }
+.row .lab small { display: block; color: var(--muted); font-size: 11.5px; }
+.track { display: flex; height: 26px; border-radius: 5px; overflow: hidden; background: var(--chip); }
+.track span { height: 100%; border-right: 1px solid var(--panel); }
+.track.est span { background-image: repeating-linear-gradient(135deg, transparent 0 5px, color-mix(in srgb, var(--panel) 35%, transparent) 5px 7px); }
+.row .val { font: 500 14px/1 var(--f-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px/1.3 var(--f-mono); color: var(--muted); margin-top: 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.axis { display: grid; grid-template-columns: 170px minmax(0, 1fr) 76px; gap: 12px; }
+.axis .ticks { position: relative; height: 16px; font: 11px/1 var(--f-mono); color: var(--muted); border-top: 1px solid var(--line); }
+.axis .ticks span { position: absolute; top: 4px; transform: translateX(-50%); }
+.note { font-size: 13px; color: var(--muted); margin: 12px 0 0; max-width: 80ch; }
+
+/* Cards */
+.cards { display: grid; gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 10px; min-width: 0; }
+.card[data-v="try"] { border-color: color-mix(in srgb, var(--good) 60%, var(--line)); }
+.card[data-v="skip"] { opacity: .62; }
+.card-top { display: flex; gap: 10px 14px; align-items: baseline; flex-wrap: wrap; }
+.card h3 { font-size: 20px; font-weight: 700; line-height: 1.2; flex: 1 1 320px; min-width: 0; }
+.id { font: 500 12px/1 var(--f-mono); color: var(--muted); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: 500 11.5px/1 var(--f-mono); padding: 5px 8px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
+.chip.risk-low { color: var(--good); } .chip.risk-med { color: var(--warn); } .chip.risk-high { color: var(--bad); }
+.card p { margin: 0; max-width: 78ch; }
+.card .why { color: var(--muted); }
+.kv { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 4px 12px; font-size: 14px; }
+.kv dt { font: 500 11.5px/1.9 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13.5px; }
+.links a::after { content: " ↗"; font-size: .85em; color: var(--muted); }
+.fb { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; align-items: start; border-top: 1px dashed var(--line); padding-top: 12px; }
+.verdict { display: flex; gap: 4px; }
+.verdict button { padding: 7px 10px; font-size: 12.5px; }
+.verdict button[aria-pressed="true"][data-val="try"] { background: var(--good); border-color: var(--good); color: var(--bg); }
+.verdict button[aria-pressed="true"][data-val="maybe"] { background: var(--warn); border-color: var(--warn); color: var(--bg); }
+.verdict button[aria-pressed="true"][data-val="skip"] { background: var(--muted); border-color: var(--muted); color: var(--bg); }
+textarea { width: 100%; min-height: 38px; resize: vertical; font: 14px/1.4 var(--f-body); color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+textarea:focus { outline: none; border-color: var(--muted); }
+
+/* Plan + rejected */
+ol.plan { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 10px; }
+ol.plan li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: baseline;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+ol.plan li::before { content: counter(s); font: 700 20px/1 var(--f-display); color: var(--muted); }
+ol.plan li b { display: block; }
+ol.plan li span.c { font: 500 12px/1 var(--f-mono); color: var(--muted); white-space: nowrap; }
+.rej { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.rej table { border-collapse: collapse; width: 100%; font-size: 13.5px; min-width: 560px; }
+.rej th, .rej td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rej th { font: 500 11.5px/1.3 var(--f-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.rej tr:last-child td { border-bottom: 0; }
+
+/* Export */
+.export { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; display: grid; gap: 12px; }
+.export .btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+#exportOut { min-height: 160px; font: 12.5px/1.45 var(--f-mono); }
+#status { font: 12px/1 var(--f-mono); color: var(--good); }
+footer { color: var(--muted); font-size: 13px; padding-block: 36px 60px; }
+
+@media (max-width: 720px) {
+  header.hero { grid-template-columns: 1fr; padding-block: 32px 18px; }
+  .rgb-wrap { display: none; }
+  .takeaways { grid-template-columns: 1fr; }
+  .row, .axis { grid-template-columns: 96px minmax(0, 1fr) 52px; gap: 8px; }
+  .fb { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: 1fr; gap: 0 0; }
+  .kv dt { line-height: 1.6; margin-top: 4px; }
+  ol.plan li { grid-template-columns: 26px minmax(0, 1fr); }
+  ol.plan li span.c { grid-column: 2; }
+}
+@media (prefers-reduced-motion: no-preference) { .card { transition: opacity .2s, border-color .2s; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">TextureFlow · what's next · 21 Oct 2026</div>
+    <h1>Batch 1 is in. Next: real blacks, better control, new knobs.</h1>
+    <p class="lede">Batch 1 took the HD render from 157 to 99 s and changed the look on purpose; batch 2 is settling three more questions. This page now holds only what is still open: a ranked proposal (three cheap experiment groups for batch 3, then two bigger tracks), then every other open idea. Shipped and rejected items sit in the table at the bottom so nobody proposes them again.</p>
+    <p class="meta">Mark each item <b>Try</b>, <b>Maybe</b> or <b>Skip</b> and add a note; your input is saved in this browser. Then use <a href="#feedback">Export feedback</a> and paste the result back to Claude. Speed numbers are measured unless marked "estimate". Detailed reports: <code>docs/research/01…08-*.md</code>; the batch 3 plan: <code>docs/TODO/experiment-batch-3.md</code>.</p>
+  </div>
+  <div class="rgb-wrap" aria-hidden="true">
+    <div class="rgb"><span></span><span></span><span></span></div>
+    <div class="rgb-cap">additive light: black = transparent on the wall</div>
+  </div>
+</header>
+
+<div class="bar"><div class="in">
+  <nav aria-label="Sections">
+    <a href="#next"><i style="background:var(--good)"></i>Proposed next</a>
+    <a href="#batch2"><i style="background:var(--warn)"></i>In batch 2</a>
+    <a href="#look"><i style="background:var(--look)"></i>Look</a>
+    <a href="#new"><i style="background:var(--new)"></i>New for WZRD</a>
+    <a href="#swing"><i style="background:var(--swing)"></i>Big swings</a>
+    <a href="#settled">Settled</a>
+  </nav>
+  <span class="progress" id="progress">0 / 0 reviewed</span>
+  <button class="primary" type="button" id="jumpExport">Export feedback</button>
+</div></div>
+
+<section id="summary">
+  <div class="takeaways">
+    <div class="take"><b>157 → 99 s, shipped in batch 1</b><p>cfg 1.0, ControlNet off after 60 % of the steps, the Nomos upscaler in fp16, one IP-Adapter slot per style, a plain negative prompt. Waiting for your push to production.</p></div>
+    <div class="take"><b>cfg 1.0 made the blacks grey</b><p>Near-black pixels on the HD case went from 25 % to 13 %, with the same average brightness. On an additive projector that is a veil of light. Fixed since by auto levels, a 0.09 s stretch after the first pass (haze 11.3 → 4.6 on the HD case).</p></div>
+    <div class="take"><b>Speed is no longer the bottleneck</b><p>An HD render costs ≈ $0.08 now, ≈ $0.06 after batch 2's latent-pass pick. The next wins are look and new capabilities. Bigger speedups need training, and training needs the native port (P4).</p></div>
+  </div>
+</section>
+
+<section id="budget">
+  <div class="sec-head">
+    <h2>Where an HD render's seconds go</h2>
+    <p>The 15 s, 1920 px benchmark case on the RTX PRO 6000. The top two bars are measured (batch 1); the striped ones are estimates.</p>
+  </div>
+  <div class="chart" id="chart"></div>
+</section>
+
+<section id="next"><div class="sec-head"><h2><i style="background:var(--good)"></i>Proposed next, ranked</h2>
+  <p>P1–P3 together are experiment batch 3 (≈ $1.5–2), deferred by you on 2026-10-21. The ComfyUI exit port (P4): later, as planned. P5 (taste dataset) is still open.</p></div>
+  <div class="cards" data-cat="next"></div></section>
+
+<section id="batch2"><div class="sec-head"><h2><i style="background:var(--warn)"></i>Being decided in batch 2</h2>
+  <p>Rendering now; your verdicts come from batch 2's own review page, not this one.</p></div>
+  <ol class="plan">
+    <li><div><b>S4 · size of the latent upscale pass</b>1024 / 1280 / 1536 px × 3 / 4 / 6 steps at full HD. Smaller and fewer is faster (1024 · 3 steps ≈ 99 → 71 s) but adds coarser detail.</div><span class="c">speed vs detail</span></li>
+    <li><div><b>Q3a · ControlNet++ canny</b>A reward-finetuned canny ControlNet against today's v1.1. Batch 1's small renders showed no tighter lock.</div><span class="c">look</span></li>
+    <li><div><b>Q3b · segmentation ControlNets</b>The colour-region GIF fed straight into a seg ControlNet (v1.1 and ControlNet++): regions followed loosely, "def interesting".</div><span class="c">look</span></li>
+    <li><div><b>Q8 · vae-ft-mse VAE</b>An explicit VAE instead of the checkpoint's baked one. Barely visible at small size.</div><span class="c">look</span></li>
+  </ol>
+</section>
+
+<section id="look"><div class="sec-head"><h2><i style="background:var(--look)"></i>Still open: look</h2>
+  <p>Not in the proposal; kept so they aren't lost.</p></div>
+  <div class="cards" data-cat="look"></div></section>
+
+<section id="new"><div class="sec-head"><h2><i style="background:var(--new)"></i>Still open: new capabilities for WZRD</h2>
+  <p>Beyond P3. Two of these need inputs from WZRD first (a 3D model of the space, facade photos).</p></div>
+  <div class="cards" data-cat="new"></div></section>
+
+<section id="swing"><div class="sec-head"><h2><i style="background:var(--swing)"></i>Still open: big swings</h2>
+  <p>Training runs, model swaps and new modes. Higher payoff, higher risk to the look; several need the native port (P4) first, and anything over $5 needs your go.</p></div>
+  <div class="cards" data-cat="swing"></div></section>
+
+<section id="settled"><div class="sec-head"><h2>Settled: shipped or rejected</h2>
+  <p>So nobody proposes these again. Batch 1 numbers are in <code>docs/reference/benchmarks.md</code>; research reasons in each report.</p></div>
+  <div class="rej"><table>
+    <thead><tr><th>Area</th><th>What</th><th>Outcome</th></tr></thead>
+    <tbody>
+      <tr><td><b>Shipped</b> (batch 1)</td><td>S1 cfg 1.0 throughout · S3 + B4 ESRGAN in fp16, batched, with 2x-NomosUni compact · S5 one IP-Adapter slot per style · S6 ControlNet ends at 60 % of the steps · L2 plain text negative instead of the Yogi embedding</td><td>HD 157 → 99 s. Sampling −45 %, ESRGAN 37 → 11 s and "looks better", slot skipping pixel-identical, shape still holds, negative swap looked identical. Side effect: greyer blacks, fixed by auto levels (below).</td></tr>
+      <tr><td><b>Shipped</b> (2026-10-21)</td><td>Auto levels: one contrast stretch per loop after the first pass, arg <code>auto_levels</code> 0–1 (default 1 = full range, 0 = raw washed look)</td><td>WZRD haze 11.3 → 4.6 on the HD case (original graph 3.2), highlights back, 0.09 s per render, colour a bit richer.</td></tr>
+      <tr><td><b>Rejected</b> (batch 1)</td><td>S2 context windows only in the motion module · Q5 IP-Adapter variants (style transfer, InstantStyle, K+mean(V), ClipVision Enhancer, noise negative) · Q6 TCD sampler · Q7 RIFE 4.26 · Q9 Reference ControlNet · B2 AnimateDiff-Lightning as wired</td><td>S2: visible jitter at window seams on 15 s clips. Q5: worse or no better. Q6: colour artefacts below γ 1, identical at γ 1. Q7: no visible difference. Q9: 2.7–4.4× slower. B2: a different look; retry only with its own recipe (see B7).</td></tr>
+      <tr><td>Motion</td><td>AnimateDiff v2/v3 + 2023 finetunes, FreeInit, FreqPrior, FreeLong, FIFO, PIA, CameraCtrl, MotionClone, Mobius/Loopy</td><td>Need full step counts, cost 2–5× compute, fix problems we don't have, or target other model families. The closed-loop context windows already do what Mobius does.</td></tr>
+      <tr><td>Sampling / speed</td><td>DMD2-SD1.5, Hyper-SD CFG LoRAs, PCM video, Nunchaku, DeepCache / TeaCache / T-GATE, TensorRT, stable-fast, OneDiff, APG / CFG++ / CFG-Zero*, PAG / SEG, TAESDV, sage attention, <code>--fast</code> flags</td><td>No weights; caches need many steps; compilers can't handle the AnimateDiff patches; CFG fixes are moot at cfg 1.0; tiny decoders blur detail; attention backends measured, no win.</td></tr>
+      <tr><td>Style</td><td>StyleCrafter, StyleMaster, StyleShot, DEADiff, StyleAligned, Visual Style Prompting, RB-Modulation, B-LoRA, ZipLoRA, IPAdapter Tiled, unCLIP</td><td>Not SD1.5; solving content/style separation (we have no prompt), per-style training, or too slow for video.</td></tr>
+      <tr><td>Structure</td><td>ControlNet-XS, ControlNet Union, MistoLine, Control-LoRA, UniControl, ControlNeXt, DepthCrafter, DSINE, VDA/DA3 Large, Ctrl-X, IC-Light</td><td>No SD1.5 weights or superseded. SparseCtrl is parked: untested with AnimateLCM.</td></tr>
+      <tr><td>Checkpoints</td><td>2025–26 SD1.5 merges, v-pred merges, SDXS-1B, 16-channel SD1.5, ELLA, Consistency Decoder, LCM/Hyper-baked checkpoints, trigger-word style LoRAs, DPO/SPO preference LoRAs</td><td>Photoreal portrait merges; incompatible with AnimateLCM; never shipped; useless without a prompt; too slow; would double up with the AnimateLCM LoRA; optimised for "pretty", the opposite of the weird look.</td></tr>
+      <tr><td>Upscale / interp.</td><td>SeedVR2, STAR, Upscale-A-Video, DOVE, VEnhancer, DAT2/HAT/ATD, Kim2091 models, GIMM-VFI, FILM, AMT, 12 fps diffusion</td><td>Minutes per clip; 15–65× slower than fp16 ESRGAN; +50 s per render.</td></tr>
+      <tr><td>Paradigms / training</td><td>HunyuanVideo, Wan 3.0, LongLive, Daydream Scope, Live2Diff, LTX-2, VideoGuide, GRPO-family RL, generic aesthetic scorers (HPSv3, DOVER)</td><td>Closed, abandoned, no style-image adapter; VideoGuide cuts motion by a third; reward hacking with a small reward model; generic aesthetics would "clean up" the look.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="feedback"><div class="sec-head"><h2>Export feedback</h2>
+  <p>Collects every verdict and note as markdown. Copy it and paste it back into the Claude session.</p></div>
+  <div class="export">
+    <label for="globalNote" class="eyebrow">Overall notes</label>
+    <textarea id="globalNote" placeholder="Anything across items: priorities, what you'd never give up in the look, what to research next…"></textarea>
+    <div class="btns">
+      <button class="primary" type="button" id="copyBtn">Copy feedback as markdown</button>
+      <button type="button" id="buildBtn">Show markdown</button>
+      <button type="button" id="clearBtn">Clear all feedback</button>
+      <span id="status" role="status"></span>
+    </div>
+    <textarea id="exportOut" readonly hidden aria-label="Exported feedback markdown"></textarea>
+  </div>
+</section>
+
+<footer>Sources: 8 agent reports in <code>docs/research/</code> (live status of every candidate in <code>00-overview.md</code>), batch 1 numbers and the black-floor measurement in <code>docs/reference/benchmarks.md</code>, the batch 3 draft in <code>docs/TODO/experiment-batch-3.md</code>. Updated 21 Oct 2026 after batch 1's adoption.</footer>
+</div>
+
+<script>
+const F = [
+  // ---------- PROPOSED NEXT (ranked) ----------
+  { id: "P1", cat: "next", title: "Low-key look from weights: darkness LoRAs (Q1, Q2), deferred",
+    what: "Batch 1's cfg 1.0 made renders faster but measurably greyer. On the HD test case, near-black pixels (the ones a projector leaves dark) fell from 25 % to 13 % while average brightness stayed the same, so the darks rose into a grey veil. At cfg 1.0 the negative prompt does nothing at all, so the fix has to come from weights. Batch 3 group D: offset-noise LoRAs (to8contrast and hotaru Contrast), the Exposure slider (the best knob), Dark Sushi's \"Darker\" checkpoint, and cfg 1.5 on only the first 2 steps (already recovers part: 7 → 10.6 % near-black on q2, ≈ +2 s). Since 2026-10-21 auto levels already restores the black floor; LoRAs would only add a darker composition, not just darker pixels.",
+    win: "Real blacks on the wall at zero render cost; could become an `exposure` knob in WZRD.", risk: "low", effort: "S", cost: "≈ $0.80 · 14 renders",
+    caveat: "Strong weights wash out colour and shift composition. These LoRAs were trained at cfg ≈ 7 and 20+ steps, so the right weight here needs the sweep.",
+    links: [["to8contrast", "https://civitai.com/models/8765"], ["hotaru Contrast", "https://civitai.com/models/211462"], ["Exposure slider", "https://civitai.com/models/144416"], ["Dark Sushi Mix (Darker)", "https://civitai.com/models/24779"], ["Why offset noise", "https://www.crosslabs.org/blog/diffusion-with-offset-noise"]], src: "05" },
+  { id: "P2", cat: "next", title: "QR Code Monster v2 (Q4)",
+    what: "Batch 3 group C renders QR Code Monster v2 (the ControlNet behind most AnimateDiff illusion loops) next to today's QRPattern v2 at 3 strengths. Monster reads grey as \"free\" and black/white as \"lock\", a direct language for projection masks.",
+    win: "A stronger luminance/illusion mode added as a new choice.", risk: "low", effort: "S", cost: "≈ $0.25 · 4 renders",
+    caveat: "Monster is an added choice, not a replacement.",
+    links: [["QR Code Monster", "https://huggingface.co/monster-labs/control_v1p_sd15_qrcode_monster"]], src: "04" },
+  { id: "P3", cat: "next", title: "Per-region motion + a breathing shape (N2, N1)",
+    what: "Two new knobs from code we already ship. (1) Motion amount per style region: the motion module's scale input already takes a mask, so the logo can stay calm while the background boils. (2) ControlNet strength that pulses 0.2 → 0.6 → 0.2 over the loop, so the shape breathes in and out, exactly periodic so the loop seam holds. Batch 3 group M, with a parity check first (a flat mask must give today's pixels). If you like the pulse, beat-synced pulses (N per loop at a set BPM) are the form of \"audio-reactive\" that fits a baked loop; live reactivity belongs in the WZRD engine.",
+    win: "New creative axes for WZRD at no speed cost.", risk: "low", effort: "S", cost: "≈ $0.30 · 6 renders",
+    caveat: "Shipping means new spec args (additive, minor version bump). Regions with low motion flicker, so keep 0.7–1.3.",
+    links: [["AnimateDiff-Evolved", "https://github.com/Kosinkadink/ComfyUI-AnimateDiff-Evolved"], ["Advanced-ControlNet", "https://github.com/Kosinkadink/ComfyUI-Advanced-ControlNet"]], src: "01, 07, 04" },
+  { id: "P4", cat: "next", title: "Port the pipeline off ComfyUI (native PyTorch)",
+    what: "Renders use only 8.5 % of the vendored ComfyUI code, and every heavy model already re-runs natively bit-identically. What's left is ≈ 400–600 lines of TextureFlow-specific behaviour: looped context windows, the masked multi-style IP-Adapter, the ControlNet semantics, motion-module quirks. It is not a speed win by itself. It is the gate for everything trainable: a distilled faster student (B1), motion LoRAs trained on your loops (N5), torch.compile (S7), and the joint finetuning you parked.",
+    win: "Unblocks every training track; ≈ 4.5 s faster cold boot; no ComfyUI to maintain.", risk: "med", effort: "L", cost: "≈ 2 weeks agent · ≈ $5–10 GPU, ask",
+    caveat: "The look must be replicated exactly; every \"cleanup\" changes output. Production switches only after the full 14-case comparison plus your eye on show-like renders.",
+    links: [["diffusers AnimateDiff", "https://huggingface.co/docs/diffusers/api/pipelines/animatediff"]], src: "08" },
+  { id: "P5", cat: "next", title: "Start a dataset of your taste (B3's blocker)",
+    what: "WZRD's library holds 9 TextureFlow renders and none are rated (its 20 ratings are on other files). A reward model of your taste, best-of-N reranking and preference finetuning all need ≈ 300 rated renders. Proposal: ≈ 200 small varied renders (random styles × control inputs × knobs) and a fast keyboard rating page (0–9), with batch-review verdicts saved into the same store from now on.",
+    win: "Agents can rank renders by your taste; the dataset for later finetuning.", risk: "low", effort: "M", cost: "≈ $2–3 GPU + ≈ 1 h of rating",
+    caveat: "Only worth building if you will rate. Generic aesthetic scorers penalise the weird SD1.5 look, so it has to be your ratings.",
+    links: [["CSD style descriptor", "https://github.com/learn2phoenix/CSD"], ["Diffusion-KTO", "https://arxiv.org/abs/2404.04465"]], src: "08" },
+
+  // ---------- LOOK ----------
+  { id: "Q8b", cat: "look", title: "A `detail` knob: Detail Slider LoRA",
+    what: "A signed LoRA (±5): negative is dreamier and more painterly, positive adds micro-texture for big walls. At 0 it's today's render, so it is purely a dial.",
+    win: "A new texture dial for WZRD at zero runtime cost.", risk: "low", effort: "S", cost: "≈ $0.30",
+    caveat: "Deferred with Q8 (the VAE question in batch 2). Fits naturally into P1's LoRA plumbing.",
+    links: [["Detail Slider", "https://civitai.com/models/153562"]], src: "05" },
+
+  // ---------- NEW ----------
+  { id: "N1", cat: "new", title: "Full audio / MIDI / motion reactivity",
+    what: "Beyond P3's beat-synced pulse: drive IP-Adapter weight per style, mask dilation, motion scale and ControlNet strength from an audio track, MIDI or the control video's own optical flow (texture churns where the input moves, e.g. on performers).",
+    win: "Renders made for one specific track or performance.", risk: "low", effort: "M", cost: "≈ $1",
+    caveat: "A baked loop only matches the music it was made for, and every schedule must repeat exactly over the loop. Reimplement natively: RyanOnTheInside is MIT, Yvann's nodes are GPL-3.",
+    links: [["RyanOnTheInside nodes (MIT)", "https://github.com/ryanontheinside/ComfyUI_RyanOnTheInside"], ["Yvann nodes (GPL-3)", "https://github.com/yvann-ba/ComfyUI_Yvann-Nodes"]], src: "07, 04" },
+  { id: "N3", cat: "new", title: "Render passes from the projector's viewpoint",
+    what: "Given a 3D model of the space, render depth, normal and flat-colour object-ID passes from the projector's camera (e.g. in Blender): exact geometry instead of estimated. Normals feed the normal ControlNet so textures hug relief; the ID pass plugs into the existing \"map shape onto style regions\" option, one style per object.",
+    win: "Content that follows the real surface: one style per element, aligned edges.", risk: "low", effort: "M", cost: "≈ $0.50",
+    caveat: "Needs a 3D model + projector calibration from WZRD first. Blender normals need their X axis flipped.",
+    links: [["normalbae ControlNet", "https://huggingface.co/lllyasviel/control_v11p_sd15_normalbae"]], src: "04" },
+  { id: "N4", cat: "new", title: "SAM 3: name the regions in words",
+    what: "Text-prompted segmentation (\"window, column, door\") turns a facade photo into style-region masks, instead of today's k-means colour clustering, which only works on flat-colour inputs.",
+    win: "Style regions straight from real surface photos.", risk: "low", effort: "M", cost: "≈ $0.30",
+    caveat: "Needs facade test photos. gated download.",
+    links: [["SAM 3", "https://github.com/facebookresearch/sam3"]], src: "04" },
+  { id: "N5", cat: "new", title: "Abstract motion LoRAs, and our own",
+    what: "AnimateLCM-compatible motion LoRAs exist for liquid, spiral, shatter and kaleidoscope motion (abstract_liquid, SHATTER, DC Kaleidoscope). Training one on your own favourite loops (MotionDirector) is the cheapest first step of joint finetuning.",
+    win: "New motion characters at zero runtime cost.", risk: "med", effort: "S–M", cost: "≈ $1 off the shelf",
+    caveat: "Strong weights override the morph; start at 0.5. Training our own needs the native port (P4).",
+    links: [["abstract_liquid", "https://civitai.com/models/1665265"], ["SHATTER", "https://civitai.com/models/312519"], ["DC Kaleidoscope", "https://civitai.com/models/1215528"], ["ADMotionDirector", "https://github.com/kijai/ComfyUI-ADMotionDirector"]], src: "01" },
+
+  // ---------- SWINGS ----------
+  { id: "B1", cat: "swing", title: "Distil our own few-step student",
+    what: "Use today's pipeline as the teacher and train a faster student on its own renders, Lightning-style: fewer steps, with IP-Adapter, ControlNet and the masks switched on during training. MCM is the only open (Apache-2.0) AnimateDiff-SD1.5 distillation trainer.",
+    win: "First pass ≈ 20 → 5–10 s, look kept by construction (the target is today's output).", risk: "med", effort: "L", cost: "$60–100, needs your go",
+    caveat: "Needs the native port (P4) first; a 1-hour pilot measures the real cost before the full run.",
+    links: [["AnimateDiff-Lightning paper", "https://arxiv.org/abs/2403.12706"], ["MCM code (Apache-2.0)", "https://github.com/yhZhai/mcm"]], src: "08" },
+  { id: "B4", cat: "swing", title: "Train our own tiny upscaler",
+    what: "The off-the-shelf part is shipped (Nomos, ESRGAN 37 → 11 s). What's left: a 1–2 M-parameter 2× net trained on (first-pass frame → final frame) pairs that replaces the latent upscale pass too, which is now the biggest stage (41 s, ≈ 18 s if batch 2 picks 1024 px).",
+    win: "Latent pass + ESRGAN ≈ 30–50 s → ≈ 5 s.", risk: "med", effort: "M", cost: "≈ $5–10, ask",
+    caveat: "Wait for batch 2's latent-pass verdict: if 1024 · 3 steps wins, the remaining gain is smaller.",
+    links: [["traiNNer-redux", "https://github.com/the-database/traiNNer-redux"], ["SPAN", "https://github.com/hongyuanyu/SPAN"]], src: "06" },
+  { id: "B7", cat: "swing", title: "The ipiv Morph v3 recipe (and Lightning done right)",
+    what: "The last version of TextureFlow's ancestor workflow swapped AnimateLCM for the AnimateDiff v3 motion module + Hyper-SD LoRA + DPM samplers; the author reports better colour and coherence. Same slot: AnimateDiff-Lightning with its own recommended wiring (batch 1's plug-in try looked wrong).",
+    win: "Possibly better colour and coherence; Lightning would be ≈ 2× faster sampling.", risk: "med", effort: "S", cost: "≈ $1",
+    caveat: "A different motion character: a taste call.",
+    links: [["ipiv Morph (archive)", "https://civarchive.com/models/372584"], ["Hyper-SD", "https://huggingface.co/ByteDance/Hyper-SD"], ["AnimateDiff-Lightning", "https://huggingface.co/ByteDance/AnimateDiff-Lightning"]], src: "07, 01" },
+  { id: "B6", cat: "swing", title: "Wan VACE look test, with loop args",
+    what: "The strongest offline whole-model alternative: Wan 2.1/2.2 VACE (reference images, masks, control video) plus Kijai's loop options, all Apache-2.0. A ≈ 10-render spike next to TextureFlow.",
+    win: "Modern motion quality and coherence.", risk: "high", effort: "M", cost: "≈ $3 spike",
+    caveat: "Clean, physical motion rather than morphing; no per-region style references; wants a text prompt. Research expects it to lose the look.",
+    links: [["WanVideoWrapper", "https://github.com/kijai/ComfyUI-WanVideoWrapper"], ["Wan2.1-VACE-14B", "https://huggingface.co/Wan-AI/Wan2.1-VACE-14B"]], src: "07" },
+  { id: "B5", cat: "swing", title: "Live mode: StreamDiffusion with the same checkpoints",
+    what: "Daydream's StreamDiffusion fork (Apache-2.0) runs SD1.5 with IP-Adapter, multiple ControlNets and TensorRT at ≈ 37 fps on a 4090. It's the engine behind StreamDiffusionTD, the TouchDesigner standard.",
+    win: "Style-image textures reacting live during a show.", risk: "high", effort: "L", cost: "local GPU",
+    caveat: "Loses AnimateDiff's morphing and the seamless loop: a sibling mode. Needs a GPU near the projector (the desktop 3090 is off).",
+    links: [["daydreamlive/StreamDiffusion", "https://github.com/daydreamlive/StreamDiffusion"]], src: "07" },
+  { id: "B8", cat: "swing", title: "FlashVSR+: one-step video upscaling",
+    what: "A one-step, temporally consistent 4× video upscaler (Apache-2.0) that could replace both upscale stages. The lab harness is built but it has never rendered: on the RTX PRO 6000 it needs an attention kernel that must be compiled, or an H100.",
+    win: "Both upscale stages in one consistent step.", risk: "high", effort: "M", cost: "≈ $2",
+    caveat: "Possible \"re-photographed\" look and a seam at the loop wrap.",
+    links: [["FlashVSR+", "https://github.com/OpenImagingLab/FlashVSR_Plus"]], src: "06" },
+  { id: "S7", cat: "swing", title: "torch.compile + CUDA graphs",
+    what: "Compile the UNet with a persisted cache. Production args vary (resolution, frame count), and compiled graphs specialise on those, so it's only worth doing in the native port.",
+    win: "≈ 1.1–1.3× on the diffusion passes (estimate).", risk: "low", effort: "M", cost: "≈ $1",
+    caveat: "Small numeric drift; first-boot compile time. After P4.",
+    links: [["torch.compile caching", "https://docs.pytorch.org/tutorials/recipes/torch_compile_caching_tutorial.html"]], src: "02" },
+];
+
+const RISK = { low: "look risk: low", med: "look risk: medium", high: "look risk: high" };
+const KEY = "tf-next-steps-feedback-v2";
+let fb = {};
+try { fb = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { fb = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(fb)); } catch (e) {} }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tick = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>");
+
+function card(f) {
+  const v = (fb[f.id] || {}).v || "";
+  const el = document.createElement("article");
+  el.className = "card"; el.id = f.id; el.dataset.v = v;
+  el.innerHTML = `
+    <div class="card-top"><span class="id">${f.id}</span><h3>${esc(f.title)}</h3>
+      <div class="chips"><span class="chip risk-${f.risk}">${RISK[f.risk]}</span><span class="chip">effort ${f.effort}</span><span class="chip">test ${esc(f.cost)}</span></div></div>
+    <p>${tick(f.what)}</p>
+    <dl class="kv"><dt>Win</dt><dd>${tick(f.win)}</dd><dt>Watch out</dt><dd class="why">${tick(f.caveat)}</dd>
+      <dt>Links</dt><dd class="links">${f.links.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("")}</dd>
+      <dt>Report</dt><dd class="why">${f.src.split(", ").map(n => `<code>${n}-*.md</code>`).join(" ")}</dd></dl>
+    <div class="fb">
+      <div class="verdict" role="group" aria-label="Verdict for ${f.id}">
+        ${["try", "maybe", "skip"].map(x => `<button type="button" data-val="${x}" aria-pressed="${v === x}">${x[0].toUpperCase() + x.slice(1)}</button>`).join("")}
+      </div>
+      <textarea id="note-${f.id}" aria-label="Note on ${f.id}" placeholder="Your note on ${f.id}…">${esc((fb[f.id] || {}).n || "")}</textarea>
+    </div>`;
+  el.querySelectorAll(".verdict button").forEach(b => b.addEventListener("click", () => {
+    const cur = (fb[f.id] || {}).v; const nv = cur === b.dataset.val ? "" : b.dataset.val;
+    fb[f.id] = { ...(fb[f.id] || {}), v: nv }; save();
+    el.dataset.v = nv;
+    el.querySelectorAll(".verdict button").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.val === nv)));
+    progress();
+  }));
+  el.querySelector("textarea").addEventListener("input", e => { fb[f.id] = { ...(fb[f.id] || {}), n: e.target.value }; save(); progress(); });
+  return el;
+}
+document.querySelectorAll(".cards").forEach(box => F.filter(f => f.cat === box.dataset.cat).forEach(f => box.appendChild(card(f))));
+
+function progress() {
+  const n = F.filter(f => fb[f.id] && (fb[f.id].v || (fb[f.id].n || "").trim())).length;
+  document.getElementById("progress").textContent = `${n} / ${F.length} reviewed`;
+}
+progress();
+
+// Chart: measured today vs stacked estimates (seconds, HD 15 s case, RTX PRO 6000)
+const SEG = [["sample", "First pass", "--bar-sample"], ["up", "Latent upscale pass", "--bar-up"], ["esr", "ESRGAN", "--bar-esr"],
+  ["rife", "RIFE", "--bar-rife"], ["enc", "Encode", "--bar-enc"], ["rest", "Everything else", "--bar-rest"]];
+const ROWS = [
+  { lab: "Original graph", sub: "measured", est: false, v: { sample: 37, up: 60, esr: 37, rife: 7, enc: 9, rest: 7 } },
+  { lab: "Production now", sub: "batch 1 adopted, measured", est: false, v: { sample: 20, up: 41, esr: 11, rife: 10, enc: 10, rest: 7 } },
+  { lab: "+ S4 at 1024 · 3", sub: "if batch 2 picks it, estimate", est: true, v: { sample: 20, up: 18, esr: 11, rife: 7, enc: 8, rest: 7 } },
+  { lab: "+ own training", sub: "B1 + B4, speculative", est: true, v: { sample: 8, up: 0, esr: 5, rife: 7, enc: 8, rest: 7 } },
+];
+const MAX = 180;
+const chart = document.getElementById("chart");
+chart.innerHTML = ROWS.map(r => {
+  const tot = Object.values(r.v).reduce((a, b) => a + b, 0);
+  return `<div class="row"><div class="lab">${r.lab}<small>${r.sub}</small></div>
+    <div class="track${r.est ? " est" : ""}" role="img" aria-label="${r.lab}: about ${tot} seconds">${SEG.filter(([k]) => r.v[k] > 0).map(([k, name, c]) =>
+      `<span title="${name}: ${r.v[k]} s" style="width:${(r.v[k] / MAX * 100).toFixed(2)}%;background-color:var(${c})"></span>`).join("")}</div>
+    <div class="val">${r.est ? "≈ " : ""}${tot} s</div></div>`;
+}).join("") +
+  `<div class="axis"><div></div><div class="ticks">${[0, 30, 60, 90, 120, 150, 180].map(t => `<span style="left:${t / MAX * 100}%">${t}</span>`).join("")}</div><div></div></div>
+   <div class="legend">${SEG.map(([, name, c]) => `<span><i style="background:var(${c})"></i>${name}</span>`).join("")}</div>
+   <p class="note">Batch 1 cut sampling with cfg 1.0 and ESRGAN with the Nomos upscaler; the latent upscale pass is now the biggest stage, which is what batch 2's S4 decides. The S4 bar uses batch 1's measured 1024 px · 3-step pass (18 s). The bottom bar assumes a distilled few-step student (B1) and a trained 2× net replacing both upscale stages (B4); both need the native port (P4).</p>`;
+
+// Export
+function md() {
+  const order = { try: 0, maybe: 1, skip: 2, "": 3 };
+  const lines = ["## TextureFlow next steps: feedback", ""];
+  const g = (document.getElementById("globalNote").value || "").trim();
+  if (g) lines.push("**Overall:** " + g, "");
+  F.slice().sort((a, b) => order[(fb[a.id] || {}).v || ""] - order[(fb[b.id] || {}).v || ""]).forEach(f => {
+    const e = fb[f.id] || {}; const n = (e.n || "").trim();
+    if (!e.v && !n) return;
+    lines.push(`- **${f.id} ${f.title}**: ${e.v ? e.v.toUpperCase() : "no verdict"}${n ? " | " + n.replace(/\n+/g, " ") : ""}`);
+  });
+  const un = F.filter(f => !fb[f.id] || (!fb[f.id].v && !(fb[f.id].n || "").trim())).map(f => f.id);
+  if (un.length) lines.push("", "_Not reviewed: " + un.join(", ") + "_");
+  return lines.join("\n");
+}
+const out = document.getElementById("exportOut"), status = document.getElementById("status");
+const gn = document.getElementById("globalNote");
+gn.value = fb.__global || "";
+gn.addEventListener("input", () => { fb.__global = gn.value; save(); });
+function show() { out.value = md(); out.hidden = false; }
+document.getElementById("buildBtn").addEventListener("click", show);
+document.getElementById("copyBtn").addEventListener("click", () => {
+  show();
+  const ok = () => { status.textContent = "Copied. Paste it into the Claude session."; };
+  const fallback = () => { out.focus(); out.select(); status.textContent = "Selected. Press Cmd+C to copy."; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(ok, fallback); else fallback();
+});
+let armed = false;
+document.getElementById("clearBtn").addEventListener("click", e => {
+  if (!armed) { armed = true; e.target.textContent = "Click again to clear everything"; setTimeout(() => { armed = false; e.target.textContent = "Clear all feedback"; }, 4000); return; }
+  fb = {}; save(); location.reload();
+});
+document.getElementById("jumpExport").addEventListener("click", () => document.getElementById("feedback").scrollIntoView({ behavior: "smooth" }));
+</script>
+</body>
+</html>

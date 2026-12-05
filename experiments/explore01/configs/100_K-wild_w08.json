@@ -1,0 +1,47 @@
+{
+  "id": "100_K-wild_w08",
+  "group": "K-wild",
+  "tier": 3,
+  "intent": "wildcard: random combo inside the good ranges",
+  "varies": {},
+  "anchor": null,
+  "est_s": 190,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.28,
+    "base_model": "SD15/darkSushiMixMix_225D.safetensors",
+    "n_seconds": 8.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.5,
+    "motion_scale": 1.11,
+    "loop_noise": 0.25,
+    "use_controlnet1": true,
+    "mapping_mode": "flow_noise",
+    "ip_adapter_weight_type": "linear",
+    "seed": 216413603,
+    "style_softness": 0.2,
+    "style_blend": "tokens",
+    "control_input": "regions.png",
+    "preprocessor1": "none",
+    "controlnet_strength1": 0.49,
+    "map_shape_input_to_ip_masks": true,
+    "images": [
+      "ripples.jpg",
+      "lava.jpg",
+      "crowd.jpg"
+    ],
+    "output_width": 1104,
+    "output_height": 832
+  },
+  "files": {
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "regions.png": "test_inputs/regions.png",
+    "ripples.jpg": "test_inputs/style_images/462f97a1c7b798a779345a7274594fcc.jpg"
+  }
+}

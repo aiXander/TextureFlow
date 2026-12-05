@@ -1,0 +1,43 @@
+{
+  "id": "083_G-anim_ringgif_regions_fresh_sushi",
+  "group": "G-anim",
+  "tier": 2,
+  "intent": "color_canny.gif regions, fresh render (denoise 1), darkSushi",
+  "varies": {},
+  "anchor": null,
+  "est_s": 320,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/darkSushiMixMix_225D.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": true,
+    "control_input": "color_canny.gif",
+    "preprocessor1": "Scribble_XDoG_Preprocessor",
+    "controlnet_strength1": 0.45,
+    "map_shape_input_to_ip_masks": true,
+    "seed": 4005,
+    "images": [
+      "ripples.jpg",
+      "vines.jpg",
+      "lava.jpg"
+    ],
+    "output_width": 1104,
+    "output_height": 832
+  },
+  "files": {
+    "color_canny.gif": "test_inputs/animations/color_canny.gif",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "ripples.jpg": "test_inputs/style_images/462f97a1c7b798a779345a7274594fcc.jpg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "090_K-wild_w02",
+  "group": "K-wild",
+  "tier": 3,
+  "intent": "wildcard: random combo inside the good ranges",
+  "varies": {},
+  "anchor": null,
+  "est_s": 216,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.48,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 8.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 6.5,
+    "motion_scale": 1.05,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "mapping_mode": "concentric_rectangles_inwards",
+    "ip_adapter_weight_type": "ease in",
+    "seed": 893316296,
+    "style_softness": 0.5,
+    "style_blend": "tokens",
+    "style_paths": "1>2, 3>3",
+    "style_hold": 0.7,
+    "images": [
+      "foam.jpg",
+      "lava.jpg",
+      "vines.jpg"
+    ],
+    "output_width": 1104,
+    "output_height": 832
+  },
+  "files": {
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

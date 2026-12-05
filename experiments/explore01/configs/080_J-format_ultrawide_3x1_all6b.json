@@ -1,0 +1,45 @@
+{
+  "id": "080_J-format_ultrawide_3x1_all6b",
+  "group": "J-format",
+  "tier": 2,
+  "intent": "3:1 ultra-wide band, 6 styles (other order), vertical stripes",
+  "varies": {},
+  "anchor": null,
+  "est_s": 392,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 16.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "mapping_mode": "vertical_stripes_left",
+    "seed": 7002,
+    "images": [
+      "ripples.jpg",
+      "clover.jpg",
+      "foam.jpg",
+      "lava.jpg",
+      "crowd.jpg",
+      "vines.jpg"
+    ],
+    "output_width": 1664,
+    "output_height": 560
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "ripples.jpg": "test_inputs/style_images/462f97a1c7b798a779345a7274594fcc.jpg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

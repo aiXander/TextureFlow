@@ -1,0 +1,18 @@
+# The local TextureFlow job server (tflab/server.py): a systemd USER unit, installed by deploy/local/install.sh.
+#   journalctl --user -u textureflow -f        systemctl --user restart textureflow
+[Unit]
+Description=TextureFlow local job server (RTX 3090 backend for WZRD)
+After=network-online.target
+
+[Service]
+WorkingDirectory=%h/textureflow-service
+EnvironmentFile=%h/.config/textureflow/env
+Environment=HF_HUB_OFFLINE=1 PYTHONUNBUFFERED=1 PYTHONWARNINGS=ignore::FutureWarning
+ExecStart=%h/.local/share/textureflow/venv/bin/python -m tflab.server
+Restart=on-failure
+RestartSec=5
+KillMode=control-group
+TimeoutStopSec=30
+
+[Install]
+WantedBy=default.target

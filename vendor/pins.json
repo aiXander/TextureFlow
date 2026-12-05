@@ -1,0 +1,6 @@
+{
+  "_comment": "Lab-only pin overrides on top of reference/snapshot.json (the frozen reference, never edited). tools/vendor.py vendors these packs at these hashes instead; the reference tree in lab.py keeps the snapshot's. Record every entry in vendor/VENDOR.md.",
+  "ComfyUI-Frame-Interpolation": "26545cc2dd95bc3d27f056016300673bdeee78f5",
+  "eden_comfy_pipelines": "65b08a73f8567d2f705ddb80b3e70261d7738f1c",
+  "ComfyUI-VideoHelperSuite": "4d907bee61e92c2e65af3bd6383a4e4d356126d1"
+}

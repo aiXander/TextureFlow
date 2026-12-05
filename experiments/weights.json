@@ -1,0 +1,89 @@
+{
+  "_doc": "Lab-only experiment weights (experiment batch 1) on the Modal volume textureflow-lab-weights (env wzrd), never production's textureflow-models. path = ComfyUI-relative (symlinked into the lab tree by Lab.start) except flashvsr/ (read by experiments/flashvsr.py). Fill: uv run modal run --env wzrd lab.py::weights.",
+  "files": [
+    {
+      "path": "models/controlnet/controlnetpp_canny_sd15.safetensors",
+      "url": "https://huggingface.co/limingcv/reward_controlnet/resolve/main/checkpoints/canny/controlnet/diffusion_pytorch_model.safetensors",
+      "bytes": 1445157120,
+      "sha256": "a3fd425077e65024addc5cf73c97195fcfd499b7a5e16868e4251b47cebb0d89",
+      "for": "Q3a ControlNet++ canny (diffusers format, ControlNetLoader converts)"
+    },
+    {
+      "path": "models/controlnet/controlnetpp_seg_sd15.safetensors",
+      "url": "https://huggingface.co/limingcv/reward_controlnet/resolve/main/checkpoints/seg/controlnet/diffusion_pytorch_model.safetensors",
+      "bytes": 1445157120,
+      "sha256": "8c38bf06cd30bf31b4458cea39c6488a8f95c5ea7b9b5503c368aa0fef81a4e8",
+      "for": "Q3b ControlNet++ seg"
+    },
+    {
+      "path": "models/controlnet/control_v11p_sd15_seg.pth",
+      "url": "https://huggingface.co/lllyasviel/ControlNet-v1-1/resolve/main/control_v11p_sd15_seg.pth",
+      "bytes": 1445233933,
+      "sha256": "bad6d753886c0edc978e79dfb06083737ab1bd9702e5b7c0f81b1e16a5ed12cc",
+      "for": "Q3b v1.1 seg"
+    },
+    {
+      "path": "models/embeddings/FastNegativeV2.pt",
+      "url": "https://huggingface.co/imagepipeline/FastNegative-v2/resolve/main/56f78a29-e1b7-4b45-820a-797a6382325f.pt",
+      "bytes": 206784,
+      "sha256": "a7465e7cc2a2a27571ee020053f307b5af54e6b60a0b0235d773f6bd55f7d078",
+      "for": "L2 negative embedding (HF mirror; sha256 = Civitai's)"
+    },
+    {
+      "path": "models/vae/vae-ft-mse-840000-ema-pruned.safetensors",
+      "url": "https://huggingface.co/stabilityai/sd-vae-ft-mse-original/resolve/main/vae-ft-mse-840000-ema-pruned.safetensors",
+      "bytes": 334641190,
+      "sha256": "735e4c3a447a3255760d7f86845f09f937809baa529c17370d83e4c3758f3c75",
+      "for": "Q8 VAE"
+    },
+    {
+      "path": "models/animatediff_models/animatediff_lightning_4step_comfyui.safetensors",
+      "url": "https://huggingface.co/ByteDance/AnimateDiff-Lightning/resolve/main/animatediff_lightning_4step_comfyui.safetensors",
+      "bytes": 908929664,
+      "sha256": "aeb66ae8ff4a868d31379c3bde3e5e7e510a4d4b565a06ee4f1297e93a561dc5",
+      "for": "B2"
+    },
+    {
+      "path": "models/animatediff_models/animatediff_lightning_8step_comfyui.safetensors",
+      "url": "https://huggingface.co/ByteDance/AnimateDiff-Lightning/resolve/main/animatediff_lightning_8step_comfyui.safetensors",
+      "bytes": 908929664,
+      "sha256": "5173ea8209053dd5de9b973baefac1801fbe7a433d07fa0122664121751885cf",
+      "for": "B2"
+    },
+    {
+      "path": "models/upscale_models/2xNomosUni_compact_otf_medium.pth",
+      "url": "https://github.com/Phhofm/models/releases/download/2xNomosUni_compact_otf_medium/2xNomosUni_compact_otf_medium.pth",
+      "bytes": 2419158,
+      "sha256": "d9f767194d5163e5b1604ccd87f24f12f23562ed66245bba058eea1f4686ca5a",
+      "for": "B4 (CC-BY-4.0)"
+    },
+    {
+      "path": "custom_nodes/ComfyUI-Frame-Interpolation/ckpts/rife/rife426.pth",
+      "url": "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation/releases/download/models/rife426.pth",
+      "bytes": 24620531,
+      "sha256": "606421fe2148a9fdeca14e58d94dc339e87b87e0ebcc5dec84a50d6f488cfe7b",
+      "for": "Q7"
+    },
+    {
+      "path": "flashvsr/turbo/dit.safetensors",
+      "url": "https://huggingface.co/ruchangyao/FlashVSR_plus/resolve/main/turbo/dit.safetensors",
+      "bytes": 5676070392,
+      "sha256": "7862b92178176fa3aebc34c6c071daca6b56ab1dddb8e7ff9a01c47f5226ec8b",
+      "for": "B8 FlashVSR+ (experiments/flashvsr.py, not linked into ComfyUI)"
+    },
+    {
+      "path": "flashvsr/turbo/lq_proj_in.safetensors",
+      "url": "https://huggingface.co/ruchangyao/FlashVSR_plus/resolve/main/turbo/lq_proj_in.safetensors",
+      "bytes": 1151384272,
+      "sha256": "e77b378ae12342eefbb58f924256f362a151b93ce73dd32808fcdaca9c051496",
+      "for": "B8"
+    },
+    {
+      "path": "flashvsr/TCDecoder.ckpt",
+      "url": "https://huggingface.co/ruchangyao/FlashVSR_plus/resolve/main/TCDecoder.ckpt",
+      "bytes": 189018333,
+      "sha256": "e224bdcf2f52745cbf4d393ff5374c2ba09e90285d5d19062d2bf63b915b6161",
+      "for": "B8"
+    }
+  ]
+}

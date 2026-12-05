@@ -1,0 +1,43 @@
+{
+  "id": "074_G-anim_scribblegif_depth_loopnoise",
+  "group": "G-anim",
+  "tier": 2,
+  "intent": "scribble.gif via Depth + loop_noise 0.4",
+  "varies": {},
+  "anchor": null,
+  "est_s": 359,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.4,
+    "use_controlnet1": true,
+    "control_input": "scribble.gif",
+    "preprocessor1": "DepthAnythingV2Preprocessor",
+    "controlnet_strength1": 0.5,
+    "seed": 4003,
+    "mapping_mode": "flow_noise",
+    "images": [
+      "foam.jpg",
+      "clover.jpg",
+      "crowd.jpg"
+    ],
+    "output_width": 960,
+    "output_height": 960
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "scribble.gif": "test_inputs/animations/scribble.gif"
+  }
+}

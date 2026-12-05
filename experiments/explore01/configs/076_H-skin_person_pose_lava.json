@@ -1,0 +1,41 @@
+{
+  "id": "076_H-skin_person_pose_lava",
+  "group": "H-skin",
+  "tier": 2,
+  "intent": "guitarist via OpenPose, portrait 2:3, fire + foam styles",
+  "varies": {},
+  "anchor": null,
+  "est_s": 300,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": true,
+    "control_input": "person.jpg",
+    "preprocessor1": "OpenposePreprocessor",
+    "controlnet_strength1": 0.8,
+    "mapping_mode": "horizontal_stripes_up",
+    "seed": 5101,
+    "images": [
+      "lava.jpg",
+      "foam.jpg"
+    ],
+    "output_width": 784,
+    "output_height": 1168
+  },
+  "files": {
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "person.jpg": "test_inputs/person.jpg"
+  }
+}

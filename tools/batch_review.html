@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextureFlow Batch Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Same tokens as docs/research/index.html (the upgrade scan), so the two pages read as one series. Dark-first. */
+:root {
+  --bg: #0b0c11; --panel: #13151c; --ink: #e9e7e0; --muted: #9a9cab; --line: #262935; --chip: #1c1f28;
+  --speed: #4fd0e6; --look: #ec74d2; --new: #f2b84e; --fix: #ff7a62; --swing: #a597ff;
+  --good: #4fcf86; --warn: #f2b84e; --bad: #ff7a62;
+  --f-display: "Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f4f3ef; --panel: #ffffff; --ink: #17181d; --muted: #5d606c; --line: #dddbd3; --chip: #ecebe5;
+  --speed: #0a7f96; --look: #b0359a; --new: #a56a00; --fix: #c2361f; --swing: #5b48c9;
+  --good: #1f8a4c; --warn: #b07800; --bad: #c2361f; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.5 var(--f-body); }
+h1, h2, h3 { font-family: var(--f-display); margin: 0; }
+code { font-family: var(--f-mono); font-size: .85em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+button, select, textarea, input { font: inherit; color: var(--ink); }
+button { font: 500 12.5px/1 var(--f-body); background: var(--chip); border: 1px solid var(--line); border-radius: 7px;
+  padding: 7px 10px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.app { display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 100vh; }
+aside { border-right: 1px solid var(--line); padding: 18px 12px; position: sticky; top: 0; height: 100vh; overflow: auto; }
+aside .eyebrow { font: 500 11px/1 var(--f-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+aside h1 { font-size: 22px; font-weight: 800; margin: 8px 0 4px; }
+aside .meta { color: var(--muted); font-size: 12px; margin-bottom: 14px; }
+aside ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+aside li a { display: grid; grid-template-columns: 14px 44px minmax(0, 1fr); gap: 6px; align-items: center; padding: 6px 8px;
+  border-radius: 7px; text-decoration: none; color: inherit; font-size: 13px; }
+aside li a:hover { background: var(--chip); }
+aside li a.cur { background: var(--chip); outline: 1px solid var(--line); }
+aside li .dot { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--muted); }
+aside li .dot.done { background: var(--good); border-color: var(--good); }
+aside li .gid { font: 500 11px/1 var(--f-mono); color: var(--muted); }
+aside .tools { display: grid; gap: 6px; margin-top: 16px; position: sticky; bottom: -18px; background: var(--bg);
+  padding: 10px 0 18px; border-top: 1px solid var(--line); }  /* pinned: Export must never sit below the fold */
+main { padding: 20px 24px 80px; min-width: 0; }
+.ghead { display: grid; gap: 6px; margin-bottom: 14px; }
+.ghead .top { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.ghead h2 { font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+.ghead .gid { font: 500 13px/1 var(--f-mono); color: var(--muted); }
+.ghead p { margin: 0; color: var(--muted); max-width: 90ch; }
+.guide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 4px 0 2px; }
+.guide div { background: var(--panel); border: 1px solid var(--line); border-left: 3px solid var(--speed); border-radius: 8px;
+  padding: 9px 12px; font-size: 13.5px; }
+.guide div.look { border-left-color: var(--look); }
+.guide b { display: block; font: 600 10.5px/1.6 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+details.legend { font-size: 12.5px; color: var(--muted); margin: -6px 0 14px; }
+details.legend summary { cursor: pointer; font: 500 12px/1.8 var(--f-mono); }
+details.legend dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 3px 12px; margin: 6px 0 0; }
+details.legend dt { font-family: var(--f-mono); color: var(--ink); }
+details.legend dd { margin: 0; }
+.case .cabout { font: 12.5px/1.4 var(--f-body); color: var(--muted); margin: -4px 0 8px; }
+.card .chg { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.n[title] { cursor: help; }
+@media (max-width: 800px) { .guide { grid-template-columns: 1fr; } }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: sticky; top: 0; z-index: 4;
+  background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(8px); padding: 10px 0;
+  border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.controls .grow { flex: 1; min-width: 160px; }
+.controls input[type=range] { width: 100%; accent-color: var(--speed); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.verdict { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 8px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-bottom: 18px; }
+.verdict textarea { width: 100%; min-height: 34px; background: var(--chip); border: 1px solid var(--line); border-radius: 7px;
+  padding: 6px 8px; resize: vertical; }
+select { background: var(--chip); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; }
+.case { margin-bottom: 26px; }
+.case h3 { font: 600 13px/1 var(--f-mono); color: var(--muted); margin-bottom: 8px; letter-spacing: .04em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--cardw, 260px), 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: grid;
+  align-content: start; min-width: 0; }
+.card.ctl { border-color: color-mix(in srgb, var(--speed) 55%, var(--line)); }
+.card.fav { border-color: var(--new); }
+.card.pick { outline: 2px solid var(--look); }
+.card .media { position: relative; background: #000; min-height: 120px; display: grid; place-items: center; cursor: zoom-in; }
+.card video { width: 100%; height: auto; display: block; }
+.card .err { color: var(--bad); font: 12px/1.4 var(--f-mono); padding: 12px; white-space: pre-wrap; max-height: 100%; overflow: auto; }
+.card .badge { position: absolute; top: 6px; left: 6px; font: 500 10.5px/1 var(--f-mono); padding: 4px 6px; border-radius: 99px;
+  background: rgba(0,0,0,.65); color: #fff; }
+.card .body { padding: 8px 10px 10px; display: grid; gap: 6px; }
+.card .lab { font-weight: 600; font-size: 13.5px; line-height: 1.3; }
+.nums { display: flex; flex-wrap: wrap; gap: 4px; }
+.n { font: 500 11px/1 var(--f-mono); padding: 4px 6px; border-radius: 99px; background: var(--chip); white-space: nowrap; }
+.n.good { color: var(--good); } .n.bad { color: var(--bad); } .n.warn { color: var(--warn); }
+.moves { font: 11px/1.35 var(--f-mono); color: var(--muted); }
+.fb { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.stars button { padding: 4px 6px; font-size: 13px; background: none; border: 0; color: var(--muted); }
+.stars button.on { color: var(--new); background: none; }
+.fb .star { padding: 4px 7px; }
+.fb .star.on { background: var(--new); color: #111; border-color: var(--new); }
+.fb .ab { padding: 4px 7px; }
+.card textarea { width: 100%; min-height: 30px; background: var(--chip); border: 1px solid var(--line); border-radius: 7px;
+  padding: 5px 7px; font-size: 12.5px; resize: vertical; }
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.92); z-index: 20; display: none; grid-template-rows: 44px 1fr; }
+.overlay.open { display: grid; }
+/* the bar is one fixed-height line (long labels ellipsize), so flipping never moves the image below it */
+.overlay .bar { display: flex; gap: 10px; align-items: center; padding: 0 16px; height: 44px; color: #eee; font: 13px/1.3 var(--f-mono);
+  flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+.overlay .bar > * { flex: none; }
+.overlay .bar > b, .overlay .bar > .chg, .overlay .bar > .hint { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.overlay .stage { position: relative; display: grid; place-items: center; min-height: 0; padding: 0 16px 16px; }
+/* the viewer: bar (44 px) · stage · strip (64 px), all fixed heights so flipping never moves the picture */
+.viewer { grid-template-rows: 44px 1fr 64px; background: #000; }
+.viewer .stage { overflow: hidden; padding: 0; }
+.viewer .zoom { display: grid; place-items: center; width: 100%; height: 100%; }
+.viewer .zoom > * { grid-area: 1 / 1; max-width: 100vw; max-height: calc(100vh - 108px); visibility: hidden; display: block; }
+.viewer .zoom > .on { visibility: visible; }
+.viewer.zoomed .zoom > * { image-rendering: pixelated; }
+.viewer .bar { gap: 14px; }
+.viewer .bar b { color: #fff; font-size: 15px; }
+.viewer .bar .rt { display: flex; gap: 0; }
+.viewer .bar .rt button { font-size: 22px; line-height: 1; padding: 2px 3px; color: #555; }
+.viewer .bar .rt button.on { color: var(--new); }
+.viewer .bar .rt:has(button:not(.clr):hover) button:not(.clr) { color: var(--new); }
+.viewer .bar .rt:has(button:not(.clr):hover) button:not(.clr):hover ~ button:not(.clr) { color: #555; }
+.viewer .bar .rt button.clr { font-size: 13px; color: #777; padding: 2px 6px 2px 2px; }
+.viewer .bar .st { color: #999; }
+.viewer .bar .sec { color: #fff; font-size: 15px; font-weight: 600; } .viewer .bar .sec small { font-size: 12.5px; font-weight: 500; margin-left: 6px; }
+.viewer .bar .sec .good, .viewer .strip .good { color: #5fd38d; } .viewer .bar .sec .bad, .viewer .strip .bad { color: #ff7a6b; }
+.viewer .strip button .s { float: right; color: #aaa; } .viewer .bar .sp { flex: 1 1 auto; }
+.viewer .bar button { background: none; border: 0; color: #888; font-size: 18px; padding: 2px 6px; }
+.viewer .help { position: absolute; top: 52px; right: 16px; z-index: 2; background: rgba(20,20,20,.94); color: #ddd; border: 1px solid #333;
+  border-radius: 8px; padding: 10px 14px; font: 12.5px/1.7 var(--f-mono); display: none; }
+.viewer.showhelp .help { display: block; } .viewer .help b { color: #fff; display: inline-block; min-width: 56px; }
+.viewer .strip { display: flex; gap: 6px; padding: 8px 16px; overflow-x: auto; overflow-y: hidden; }
+.viewer .strip button { flex: none; width: 170px; height: 48px; text-align: left; padding: 4px 8px; background: #1b1b1b; color: #ccc;
+  border: 1px solid #333; border-radius: 7px; font: 11.5px/1.3 var(--f-mono); overflow: hidden; }
+.viewer .strip button .t { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.viewer .strip button .r { color: var(--new); letter-spacing: 1px; }
+.viewer .strip button.on { border-color: #fff; color: #fff; background: #2a2a2a; }
+.viewer .strip button.ctl { box-shadow: inset 3px 0 0 #8cf; }
+.tradeoff { margin: 4px 0 12px; } .tradeoff svg { width: 100%; max-width: 760px; height: auto; display: block; }
+.tradeoff text { font: 10.5px var(--f-mono); fill: var(--muted); } .tradeoff .ax { stroke: var(--line); }
+.tradeoff .front { fill: none; stroke: var(--new); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.tradeoff circle { fill: var(--muted); opacity: .75; cursor: pointer; } .tradeoff circle.best { fill: var(--new); opacity: 1; }
+.tradeoff circle.ctl { stroke: #8cf; stroke-width: 2; } .tradeoff circle.unr { fill: none; stroke: var(--muted); }
+.case h3 button { margin-left: 10px; font-size: 12px; padding: 3px 9px; vertical-align: middle; }
+.modal textarea { width: min(900px, 92vw); height: 60vh; background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 10px; font: 12.5px/1.45 var(--f-mono); }
+.hint { color: var(--muted); font-size: 12px; }
+@media (max-width: 800px) { .app { grid-template-columns: 1fr; } aside { position: static; height: auto; border-right: 0;
+  border-bottom: 1px solid var(--line); } main { padding: 14px 16px 60px; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="eyebrow" id="eyebrow">TextureFlow · experiment batch 1</div>
+    <h1>Batch review</h1>
+    <div class="meta" id="meta"></div>
+    <ol id="nav"></ol>
+    <div class="tools">
+      <button id="export" class="on">Export feedback</button>
+      <button id="theme">Light / dark</button>
+      <span class="hint" id="saved">not saved to disk yet</span>
+      <span class="hint">Notes and ratings autosave in this browser; Export copies them all as markdown. ← / → groups · space play/pause · click any video: full-screen viewer (← / → videos, space freezes a frame, 1–5 or click the stars to rate; the row re-sorts by rating) · A/B: pick two to view just those</span>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div class="overlay viewer" id="vw"><div class="bar" id="vwbar"></div><div class="help"><b>← →</b> next / previous video<br>
+<b>space</b> freeze / play (frozen: flips keep the frame)<br><b>↑ ↓</b> step one frame<br><b>1–5</b> rate · <b>0</b> clear<br>
+<b>O</b> sort by rating on / off (on by default)<br><b>S</b> lossless stills<br><b>Z</b> zoom on cursor<br><b>F</b> auto-flip last two<br><b>Esc</b> close</div><div class="stage" id="vwstage"><div class="zoom" id="vwzoom"></div></div><div class="strip" id="vwstrip"></div></div>
+<div class="overlay modal" id="exp"><div class="bar"><b>Feedback (markdown)</b><button id="copy">Copy</button>
+  <button id="closeexp">Close</button><span id="copied"></span></div><div class="stage"><textarea id="exptext" readonly></textarea></div></div>
+<script>
+const DATA = __DATA__;
+const TIPS = {
+  render: "Render seconds on the GPU (RTX PRO 6000), excluding container start. Containers were warmed first, but a variant that loads new weights pays that load once.",
+  delta: "Render seconds vs this row's control (green = faster). Small moves (< ~1 s) are noise.",
+  identical: "The first pass (the 8 fps diffusion output, before upscale/RIFE) is bit-for-bit the same as the control's.",
+  fp: "First-pass similarity to the control (SSIM, 1 = identical, ~0.98+ = invisible differences, < 0.9 = clearly different image). Different ≠ worse: it only says how far it moved.",
+  final: "Final-video similarity to the control (SSIM). RIFE alone varies ~0.97 run to run, so values near 0.97 mean 'same'.",
+  shape: "Shape score: how closely the first pass follows the control signal's edges (edge F1, 0–1, higher = tighter). Compare within a case, not across cases.",
+  steps: "Sampling steps the first pass actually ran (img2img runs fewer than n_steps).",
+  vram: "Peak GPU memory of the render.",
+  jerk: "Motion evenness of the first pass (8 fps, before RIFE): how much the frame-to-frame change itself jumps (lower = smoother; today's renders ≈ 0.1–0.2, batch 1's jittery S2 ≈ 0.5). Red above 0.3.",
+};
+const KEY = "tf-batch-review-" + DATA.stamp;
+let fb = {}; try { fb = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { fb = {}; }
+let dirty = false;  // unsaved-to-disk changes (tools/review_server.py); the browser copy is written on every edit
+const save = () => { dirty = true; try { localStorage.setItem(KEY, JSON.stringify(fb)); } catch (e) {} };
+const V = (k) => (fb.v ??= {})[k] ??= {};
+const G = (g) => (fb.g ??= {})[g] ??= {};
+let cur = 0, view = null, playing = true, abPick = [];
+try { const t = localStorage.getItem("tf-review-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"})[c]);
+const fmt = (x, d = 1) => x == null ? "–" : Number(x).toFixed(d);
+
+function reviewed(g) { const s = G(g.id); return !!(s.verdict || s.winner); }
+function renderNav() {
+  const r = DATA.runs.at(-1);
+  if (DATA.title) document.getElementById("eyebrow").textContent = "TextureFlow · " + DATA.title;
+  document.getElementById("meta").innerHTML = `${esc(DATA.stamp)}` + (r ? ` · last run ${esc(r.t)} · ${r.ok} ok, ${r.failed} failed` : "");
+  document.getElementById("nav").innerHTML = DATA.groups.map((g, i) =>
+    `<li><a href="#${g.id}" data-i="${i}" class="${i === cur ? "cur" : ""}"><span class="dot ${reviewed(g) ? "done" : ""}"></span>` +
+    `<span class="gid">${esc(g.id)}</span><span>${esc(g.title)}</span></a></li>`).join("");
+}
+function nums(c) {
+  const out = [];
+  const T = TIPS;
+  if (c.render_s != null) out.push(`<span class="n" title="${T.render}">${fmt(c.render_s)} s</span>`);
+  if (c.delta_s != null) out.push(`<span class="n ${c.delta_s < -0.5 ? "good" : c.delta_s > 0.5 ? "bad" : ""}" title="${T.delta}">${c.delta_s > 0 ? "+" : ""}${fmt(c.delta_s)} s</span>`);
+  if (c.fp_identical) out.push(`<span class="n good" title="${T.identical}">pixel-identical</span>`);
+  else if (c.fp_ssim != null) out.push(`<span class="n" title="${T.fp}">fp SSIM ${fmt(c.fp_ssim, 3)}</span>`);
+  if (c.out_ssim != null && !c.is_control) out.push(`<span class="n" title="${T.final}">final SSIM ${fmt(c.out_ssim, 3)}</span>`);
+  if (c.shape_f1 != null) out.push(`<span class="n warn" title="${T.shape}">shape ${fmt(c.shape_f1, 3)}</span>`);
+  if (c.steps != null) out.push(`<span class="n" title="${T.steps}">${c.steps} steps</span>`);
+  if (c.jerk != null) out.push(`<span class="n ${c.jerk > 0.3 ? "bad" : ""}" title="${T.jerk}">jerk ${fmt(c.jerk, 2)}</span>`);
+  if (c.vram != null) out.push(`<span class="n" title="${T.vram}">${fmt(c.vram)} GB</span>`);
+  return out.join("");
+}
+function cardHTML(c, focus) {
+  const f = V(c.key), src = c.videos[focus] || c.videos.first_pass_video;
+  const media = c.error ? `<div class="err">${esc(c.error)}</div>` :
+    src ? `<video src="${esc(src)}" muted loop playsinline preload="auto" data-key="${esc(c.key)}"></video>` : `<div class="err">not rendered yet</div>`;
+  const moves = (c.moves || []).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${fmt(v)}s`).join(" · ");
+  return `<div class="card ${c.is_control ? "ctl" : ""} ${f.fav ? "fav" : ""} ${abPick.includes(c.key) ? "pick" : ""}" data-key="${esc(c.key)}">
+    <div class="media" data-zoom="${esc(c.key)}">${media}${c.is_control ? '<span class="badge">control</span>' : ""}</div>
+    <div class="body"><div class="lab">${esc(c.label)}</div><div class="chg" title="exp: ${esc(JSON.stringify(c.exp))}">${esc(c.change)}</div><div class="nums">${nums(c)}</div>
+    ${moves ? `<div class="moves">${esc(moves)}</div>` : ""}
+    <div class="fb"><button class="star ${f.fav ? "on" : ""}" data-fav="${esc(c.key)}" title="favourite">★</button>
+      <span class="stars">${[1,2,3,4,5].map((n) => `<button class="${(f.rating || 0) >= n ? "on" : ""}" data-rate="${esc(c.key)}" data-n="${n}">●</button>`).join("")}</span>
+      <button class="ab" data-ab="${esc(c.key)}" title="pick for A/B flicker">A/B</button></div>
+    <textarea placeholder="note" data-note="${esc(c.key)}">${esc(f.note || "")}</textarea></div></div>`;
+}
+// Render seconds vs Xander's rating, per case row (only when the row has ≥ 6 timed renders, i.e. sweeps): every
+// rated point; the dashed line joins the "best for the time" ones (each rated higher than everything faster).
+// Unrated renders sit on the bottom line. Click a point to open it in the viewer.
+function tradeoff(r) {
+  const pts = r.cards.filter((c) => c.render_s != null).map((c) => ({ c, x: c.render_s, y: V(c.key).rating || 0 }));
+  if (pts.length < 6) return "";
+  const W = 760, H = 190, L = 34, R = 12, T = 10, B = 26, xs = pts.map((p) => p.x);
+  const x0 = Math.floor(Math.min(...xs) - 2), x1 = Math.ceil(Math.max(...xs) + 2);
+  const X = (x) => L + (x - x0) / (x1 - x0) * (W - L - R), Y = (y) => T + (5 - y) / 5 * (H - T - B);
+  let best = 0; const front = [...pts].filter((p) => p.y).sort((a, b) => a.x - b.x || b.y - a.y).filter((p) => p.y > best && (best = p.y));
+  const ticks = [x0, Math.round((x0 + x1) / 2), x1];
+  return `<div class="tradeoff"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="render seconds vs rating">
+    ${[1, 2, 3, 4, 5].map((y) => `<line class="ax" x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end">${y}★</text>`).join("")}
+    <line class="ax" x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}"/><text x="${L - 6}" y="${Y(0) + 4}" text-anchor="end">–</text>
+    ${ticks.map((t) => `<text x="${X(t)}" y="${H - 6}" text-anchor="middle">${t} s</text>`).join("")}
+    ${front.length > 1 ? `<polyline class="front" points="${front.map((p) => `${X(p.x)},${Y(p.y)}`).join(" ")}"/>` : ""}
+    ${pts.map((p) => `<a data-zoom="${esc(p.c.key)}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="5.5" class="${front.includes(p) ? "best" : ""} ${p.c.is_control ? "ctl" : ""} ${p.y ? "" : "unr"}"><title>${esc(p.c.label)} · ${fmt(p.x)} s · ${p.y ? p.y + "★" : "unrated"}</title></circle></a>`).join("")}
+  </svg></div>`;
+}
+function allCards(g) { return g.rows.flatMap((r) => r.cards); }
+function render() {
+  const g = DATA.groups[cur]; view ??= "output_video"; const s = G(g.id);
+  const variants = allCards(g).filter((c) => !c.is_control);
+  const opts = ['<option value="">— winner —</option>', '<option value="control">control (today)</option>']
+    .concat([...new Map(variants.map((c) => [c.variant, c.label])).entries()].map(([v, l]) =>
+      `<option value="${esc(v)}" ${s.winner === v ? "selected" : ""}>${esc(l)}</option>`));
+  if (s.winner === "control") opts[1] = '<option value="control" selected>control (today)</option>';
+  document.getElementById("main").innerHTML = `
+    <div class="ghead"><div class="top"><h2>${esc(g.title)}</h2><span class="gid">${esc(g.id)} · ${cur + 1}/${DATA.groups.length}</span></div>
+      <div class="guide"><div><b>What this tests</b>${esc(g.about)}</div>${g.look ? `<div class="look"><b>What to look for</b>${esc(g.look)}</div>` : ""}</div></div>
+    <div class="verdict"><select id="winner">${opts.join("")}</select>
+      <select id="verdict">${["", "adopt", "more testing", "drop"].map((v) => `<option value="${v}" ${s.verdict === v ? "selected" : ""}>${v || "— verdict —"}</option>`).join("")}</select>
+      <textarea id="gnote" placeholder="group note">${esc(s.note || "")}</textarea></div>
+    <div class="controls"><button id="pp">${playing ? "Pause" : "Play"}</button>
+      <div class="seg">${Object.entries(DATA.videos).map(([k, l]) => `<button data-view="${k}" class="${view === k ? "on" : ""}">${l}</button>`).join("")}</div>
+      <div class="grow"><input type="range" id="scrub" min="0" max="1000" value="0"></div>
+      <div class="seg">${[200, 260, 360, 520].map((w) => `<button data-w="${w}" class="${(fb.cardw || 260) === w ? "on" : ""}">${w}</button>`).join("")}</div></div>
+    <details class="legend" ${fb.legendClosed ? "" : "open"}><summary>How to read the numbers (hover any chip too)</summary><dl>
+      <dt>12.6 s</dt><dd>${TIPS.render}</dd><dt>+4.2 s</dt><dd>${TIPS.delta}</dd>
+      <dt>fp SSIM</dt><dd>${TIPS.fp}</dd><dt>final SSIM</dt><dd>${TIPS.final}</dd>
+      <dt>pixel-identical</dt><dd>${TIPS.identical}</dd><dt>shape</dt><dd>${TIPS.shape}</dd><dt>jerk</dt><dd>${TIPS.jerk}</dd>
+      <dt>controlnet +2.2s</dt><dd>The stages that moved most vs the control (seconds per pipeline step).</dd>
+      <dt>first pass / final</dt><dd>first pass = the raw 8 fps diffusion output; final = after upscale, ESRGAN and RIFE to 24 fps (what WZRD plays); control signal = what the ControlNet saw.</dd>
+    </dl></details>
+    ${g.rows.map((r, ri) => `<div class="case"><h3>${esc(r.case)}${r.cards.some((c) => c.stills) ? `<button data-stills="${ri}">Lossless stills (or click any video)</button>` : ""}</h3><div class="cabout">${esc(r.case_about)}</div>${tradeoff(r)}
+      <div class="grid">${r.cards.map((c) => cardHTML(c, view)).join("")}</div></div>`).join("")}`;
+  document.documentElement.style.setProperty("--cardw", (fb.cardw || 260) + "px");
+  renderNav(); sync(true);
+}
+function vids() { return [...document.querySelectorAll("#main video")]; }
+// Playback sync without stutter: one shared clock (loop phase 0..1, period = the row's first video, since cases
+// differ in length), every video follows it by nudging its
+// playbackRate (±10 %); a hard seek (which makes the decoder jump) only when > 0.5 s off. Videos scrolled out of
+// view pause (fewer simultaneous decoders) and snap back to the clock when they reappear.
+let clock = { t0: performance.now(), frac0: 0 }, visible = new Set(), io = null;
+const D = (v) => { const row = v ? [...v.closest(".grid").querySelectorAll("video")] : vids();
+  const m = row.find((x) => x.duration && isFinite(x.duration)); return m ? m.duration : 6; };
+const phase = (v) => playing ? (clock.frac0 + (performance.now() - clock.t0) / 1000 / D(v)) % 1 : clock.frac0;
+function setPhase(f) { clock = { t0: performance.now(), frac0: f }; }
+function follow(v, hard) {
+  if (!v.duration || !isFinite(v.duration)) return;
+  const target = phase(v) * v.duration;
+  let drift = v.currentTime - target;
+  if (drift > v.duration / 2) drift -= v.duration; else if (drift < -v.duration / 2) drift += v.duration;
+  if (hard || Math.abs(drift) > 0.5) { v.currentTime = target; v.playbackRate = 1; }
+  else v.playbackRate = Math.min(1.1, Math.max(0.9, 1 - drift * 0.6));
+}
+function sync(restart) {
+  if (restart) setPhase(0);
+  io?.disconnect();
+  io = new IntersectionObserver((entries) => entries.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { visible.add(v); follow(v, true); if (playing) v.play().catch(() => {}); }
+    else { visible.delete(v); v.pause(); }
+  }), { rootMargin: "200px" });
+  visible = new Set();
+  vids().forEach((v) => { io.observe(v); if (!playing) v.pause(); });
+}
+setInterval(() => {
+  const sc = document.getElementById("scrub"); if (sc) sc.value = Math.round(phase() * 1000);
+  if (!playing || vw) return;  // the viewer is open: grid videos stay paused behind it
+  visible.forEach((v) => { if (v.isConnected) { if (v.paused) v.play().catch(() => {}); follow(v, false); } });
+}, 250);
+function go(i) { cur = (i + DATA.groups.length) % DATA.groups.length; view = null; abPick = []; location.hash = DATA.groups[cur].id; render(); window.scrollTo(0, 0); }
+document.addEventListener("click", (e) => {
+  const t = e.target.closest("button, a, .media"); if (!t) return;
+  if (t.matches("aside li a")) { e.preventDefault(); go(+t.dataset.i); }
+  else if (t.id === "pp") { const f = phase(); playing = !playing; setPhase(f); t.textContent = playing ? "Pause" : "Play";
+    visible.forEach((v) => { follow(v, true); playing ? v.play().catch(() => {}) : v.pause(); }); }
+  else if (t.dataset.view) { view = t.dataset.view; render(); }
+  else if (t.dataset.w) { fb.cardw = +t.dataset.w; save(); render(); }
+  else if (t.dataset.fav) { const f = V(t.dataset.fav); f.fav = !f.fav; save(); render(); }
+  else if (t.dataset.rate) { const f = V(t.dataset.rate), n = +t.dataset.n; f.rating = f.rating === n ? 0 : n; save(); render(); }
+  else if (t.dataset.ab) { const k = t.dataset.ab; abPick = abPick.includes(k) ? abPick.filter((x) => x !== k) : [...abPick, k].slice(-2);
+    if (abPick.length === 2) openViewer(abPick.map(cardByKey), abPick[0]); else render(); }
+  else if (t.dataset.zoom) { const row = DATA.groups[cur].rows.find((r) => r.cards.some((c) => c.key === t.dataset.zoom));
+    openViewer(row ? row.cards : [cardByKey(t.dataset.zoom)], t.dataset.zoom); }
+  else if (t.dataset.stills) { const row = DATA.groups[cur].rows[+t.dataset.stills]; openViewer(row.cards, row.cards[0].key, "still"); }
+  else if (t.id === "export") { openExport(); }
+  else if (t.id === "theme") { const d = document.documentElement; d.dataset.theme = d.dataset.theme === "light" ? "dark" : "light";
+    try { localStorage.setItem("tf-review-theme", d.dataset.theme); } catch (e) {} }
+  else if (t.id === "copy") { const ta = document.getElementById("exptext"); ta.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(ta.value) : Promise.reject()).then(() => { document.getElementById("copied").textContent = "copied"; },
+      () => { document.execCommand("copy"); document.getElementById("copied").textContent = "selected — ⌘C if not copied"; }); }
+  else if (t.id === "closeexp") { document.getElementById("exp").classList.remove("open"); }
+});
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset.note) { V(t.dataset.note).note = t.value; save(); }
+  else if (t.id === "gnote") { G(DATA.groups[cur].id).note = t.value; save(); }
+  else if (t.id === "scrub") { playing = false; document.getElementById("pp").textContent = "Play"; setPhase(t.value / 1000);
+    vids().forEach((v) => { v.pause(); if (v.duration) v.currentTime = (t.value / 1000) * v.duration; }); }
+});
+document.addEventListener("toggle", (e) => {
+  if (e.target.matches("details.legend")) { fb.legendClosed = !e.target.open; save(); }
+}, true);
+document.addEventListener("change", (e) => {
+  const t = e.target, g = DATA.groups[cur];
+  if (t.id === "winner") { G(g.id).winner = t.value; save(); renderNav(); }
+  if (t.id === "verdict") { G(g.id).verdict = t.value; save(); renderNav(); }
+});
+function cardByKey(k) { for (const g of DATA.groups) for (const c of allCards(g)) if (c.key === k) return c; }
+// The viewer: one full-screen view for a case row (or an A/B pair). Every video of the set is stacked in place and
+// only one is visible, so ← / → swaps instantly on the same moment: playing, the next video jumps to the current
+// time; frozen (space), every flip lands on the same frame (seeked to the frame's centre; the swap happens only once
+// the frame is decoded). S switches to the lossless PNG stills (rendered frames at 20 / 50 / 80 %). 1–5 rate the
+// visible video (same storage as the grid's dots, 0 clears); the set is sorted by rating (best first, re-sorts live
+// as you rate, unrated last in grid order; O toggles back to grid order), F auto-flips between the last two, Z zooms 2× / 4× on the cursor. Bar and strip have fixed heights.
+let vw = null;
+const vwEl = (id) => document.getElementById(id);
+const fpsOf = (c) => (c.fps || {})[view] || (view === "output_video" ? 24 : 8);
+function seekTo(v, t) {
+  return new Promise((res) => {
+    const go = () => { if (Math.abs(v.currentTime - t) < 1e-4 && v.readyState >= 2) return res();
+      v.addEventListener("seeked", () => res(), { once: true }); v.currentTime = t; };
+    v.readyState >= 1 ? go() : v.addEventListener("loadedmetadata", go, { once: true });
+  });
+}
+function openViewer(cards, startKey, mode = "video") {
+  const vcards = cards.filter((c) => c.videos[view] || c.stills);
+  if (!vcards.length) return;
+  const g = DATA.groups[cur], src = (c) => (c.videos_hd || c.videos)[view] || "";
+  vwEl("vwzoom").innerHTML = vcards.map((c, i) => `<video data-i="${i}" src="${esc(src(c))}" muted loop playsinline preload="auto"></video>` +
+    (c.stills ? Object.entries(c.stills).map(([f, u]) => `<img data-i="${i}" data-f="${f}" src="${esc(u)}" alt="">`).join("") : "")).join("");
+  const first = vcards.find((c) => c.stills);
+  vw = { cards: vcards, order: vcards.map((_, i) => i), ci: Math.max(0, vcards.findIndex((c) => c.key === startKey)), prev: null,
+    sorted: G(g.id).unsorted !== true, mode: mode === "still" && first ? "still" : "video", paused: mode === "still", frame: 0, token: 0,
+    stills: first ? Object.keys(first.stills).map(Number).sort((a, b) => a - b) : [], fi: 1, z: 1, ox: 50, oy: 50, flick: null };
+  vw.fi = Math.min(1, vw.stills.length - 1);
+  if (vw.sorted) resort();
+  vwEl("vw").classList.add("open");
+  visible.forEach((v) => v.pause());
+  const v0 = videoAt(vw.ci), t0 = phase() * (v0.duration || 0);
+  show(vw.ci, vw.paused ? null : t0);
+}
+const videoAt = (pos) => vwEl("vwzoom").querySelector(`video[data-i="${vw.order[pos]}"]`);
+const curCard = () => vw.cards[vw.order[vw.ci]];
+function resort() {
+  const key = vw.order[vw.ci], r = (i) => V(vw.cards[i].key).rating || 0;
+  vw.order = vw.cards.map((_, i) => i);
+  if (vw.sorted) vw.order.sort((a, b) => r(b) - r(a) || a - b);
+  vw.ci = vw.order.indexOf(key);
+}
+async function show(pos, t = null) {
+  const token = ++vw.token, old = vwEl("vwzoom").querySelector(".on");
+  const i = vw.order[pos], z = vwEl("vwzoom");
+  let el;
+  if (vw.mode === "still") {
+    el = z.querySelector(`img[data-i="${i}"][data-f="${vw.stills[vw.fi]}"]`);
+    if (!el) { vw.mode = "video"; return show(pos, t); }
+    if (!el.complete) await new Promise((r) => el.addEventListener("load", r, { once: true }));
+  } else {
+    el = z.querySelector(`video[data-i="${i}"]`);
+    const c = vw.cards[i], f = fpsOf(c);
+    const from = old && old.tagName === "VIDEO" ? old.currentTime : (t ?? 0);
+    if (vw.paused) {
+      if (!el.duration) await new Promise((r) => el.readyState >= 1 ? r() : el.addEventListener("loadedmetadata", r, { once: true }));
+      const n = Math.round(el.duration * f);
+      vw.frame = ((t != null ? Math.floor(t * f) : vw.frame) % n + n) % n;
+      el.pause(); await seekTo(el, (vw.frame + 0.5) / f);
+    } else { await seekTo(el, t ?? from); el.play().catch(() => {}); }
+  }
+  if (token !== vw?.token) return;
+  vw.ci = pos;
+  z.querySelectorAll(".on").forEach((x) => { if (x !== el) { x.classList.remove("on"); if (x.tagName === "VIDEO") x.pause(); } });
+  el.classList.add("on");
+  paintViewer();
+}
+function paintViewer() {
+  const c = curCard(), f = V(c.key), n = vw.cards.length, g = DATA.groups[cur];
+  const z = vwEl("vwzoom");
+  z.style.transformOrigin = `${vw.ox}% ${vw.oy}%`; z.style.transform = `scale(${vw.z})`; vwEl("vw").classList.toggle("zoomed", vw.z > 1);
+  const v = z.querySelector("video.on");
+  const where = vw.mode === "still" ? `still ${vw.stills[vw.fi]}` :
+    vw.paused ? `frame ${vw.frame + 1}${v && v.duration ? "/" + Math.round(v.duration * fpsOf(c)) : ""}` : "";
+  const r = f.rating || 0, st = [`${vw.ci + 1}/${n}`, where, vw.z > 1 ? `${vw.z}×` : "", vw.sorted ? "" : "unsorted", vw.flick ? "auto-flip" : ""];
+  vwEl("vwbar").innerHTML = `<span class="rt"><button class="clr" data-vwrate="0" title="clear rating (0)">0</button>${[1, 2, 3, 4, 5].map((i) =>
+      `<button data-vwrate="${i}" class="${i <= r ? "on" : ""}" title="${i} star${i > 1 ? "s" : ""} (key ${i})">★</button>`).join("")}</span>
+    <b title="${esc(c.change)}">${c.is_control ? "CONTROL · " : ""}${esc(c.label)}</b>${secs(c, true)}<span class="st">${st.filter(Boolean).join(" · ")}</span>
+    <span class="sp"></span><button data-vw="help" title="keys (H)">?</button><button data-vw="close" title="close (Esc)">×</button>`;
+  vwEl("vwstrip").innerHTML = vw.order.map((i, pos) => { const x = vw.cards[i], r = V(x.key).rating || 0;
+    return `<button data-vwpos="${pos}" class="${pos === vw.ci ? "on" : ""} ${x.is_control ? "ctl" : ""}" title="${esc(x.label)}">` +
+      `<span class="t">${pos + 1}. ${esc(x.label)}</span><span class="r">${r ? "★".repeat(r) : "–"}</span>${secs(x, false)}</button>`; }).join("");
+  vwEl("vwstrip").querySelector(".on")?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  if (vw.sorted) delete G(g.id).unsorted; else G(g.id).unsorted = true;
+}
+// Diverging colour for "% vs today": neutral grey at 0, fading to green as it gets faster and red as it gets slower,
+// full colour at ±40 %.
+function speedColor(pct) {
+  const t = Math.max(-1, Math.min(1, pct / 40)), mid = [190, 190, 190], end = t < 0 ? [80, 215, 130] : [255, 105, 90];
+  return `rgb(${mid.map((m, i) => Math.round(m + (end[i] - m) * Math.abs(t))).join(",")})`;
+}
+// Render seconds + change vs the row's control (today), coloured by speedColor; shown in the viewer bar and strip.
+function secs(c, big) {
+  if (c.render_s == null) return "";
+  const pct = c.delta_s != null && c.render_s - c.delta_s > 0 ? Math.round(c.delta_s / (c.render_s - c.delta_s) * 100) : null;
+  const rel = pct == null ? (c.is_control ? "today" : "") : `${pct > 0 ? "+" : pct < 0 ? "−" : "±"}${Math.abs(pct)} %`;
+  const col = pct == null ? "" : ` style="color:${speedColor(pct)}"`;
+  return big ? `<span class="sec" title="render seconds on the GPU; % vs today's control">${fmt(c.render_s)} s<small${col}>${rel}${pct == null ? "" : " vs today"}</small></span>`
+    : `<span class="s"${col}>${Math.round(c.render_s)} s${pct == null ? "" : ` ${rel}`}</span>`;
+}
+function closeViewer() {
+  if (vw?.flick) clearInterval(vw.flick);
+  vwEl("vw").classList.remove("open"); vwEl("vwzoom").innerHTML = ""; vw = null; abPick = []; save(); render();
+}
+function rateCur(n) { const f = V(curCard().key); f.rating = f.rating === n ? 0 : n; save(); if (vw.sorted) resort(); paintViewer(); }
+function step(d) { const n = vw.order.length; vw.prev = vw.ci; show(((vw.ci + d) % n + n) % n); }
+vwEl("vw").addEventListener("click", (e) => {
+  const t = e.target.closest("button"); if (!t || !vw) return;
+  if (t.dataset.vw === "close") closeViewer();
+  else if (t.dataset.vw === "help") vwEl("vw").classList.toggle("showhelp");
+  else if (t.dataset.vwrate) rateCur(+t.dataset.vwrate);
+  else if (t.dataset.vwpos) { vw.prev = vw.ci; show(+t.dataset.vwpos); }
+});
+vwEl("vwstage").addEventListener("mousemove", (e) => {
+  if (!vw) return; const r = e.currentTarget.getBoundingClientRect();
+  vw.ox = ((e.clientX - r.left) / r.width) * 100; vw.oy = ((e.clientY - r.top) / r.height) * 100;
+  if (vw.z > 1) vwEl("vwzoom").style.transformOrigin = `${vw.ox}% ${vw.oy}%`;
+});
+document.addEventListener("keydown", (e) => {
+  if (!vw || e.target.matches?.("textarea, input, select")) return;
+  const k = e.key;
+  if (k === "ArrowRight") step(1);
+  else if (k === "ArrowLeft") step(-1);
+  else if (k === " ") {
+    const v = vwEl("vwzoom").querySelector("video.on");
+    if (vw.mode === "still") { vw.mode = "video"; vw.paused = true; if (view === "output_video") vw.frame = vw.stills[vw.fi]; show(vw.ci); }
+    else if (vw.paused) { vw.paused = false; v?.play().catch(() => {}); paintViewer(); }
+    else { vw.paused = true; vw.frame = Math.floor((v?.currentTime || 0) * fpsOf(curCard())); show(vw.ci); } }
+  else if (k === "ArrowUp" || k === "ArrowDown" || k === "." || k === ",") { const d = k === "ArrowUp" || k === "." ? 1 : -1;
+    if (vw.mode === "still") vw.fi = (vw.fi + d + vw.stills.length) % vw.stills.length;
+    else { if (!vw.paused) { vw.paused = true; vw.frame = Math.floor((vwEl("vwzoom").querySelector("video.on")?.currentTime || 0) * fpsOf(curCard())); }
+      vw.frame += d; }
+    show(vw.ci); }
+  else if (k === "s" || k === "S") { if (!vw.stills.length) return; vw.mode = vw.mode === "still" ? "video" : "still"; vw.paused = true; show(vw.ci); }
+  else if (/^[0-5]$/.test(k)) rateCur(+k);
+  else if (k === "o" || k === "O") { vw.sorted = !vw.sorted; resort(); save(); paintViewer(); }
+  else if (k === "f" || k === "F") { if (vw.flick) { clearInterval(vw.flick); vw.flick = null; }
+    else vw.flick = setInterval(() => { if (!vw) return; const p = vw.prev ?? (vw.ci + 1) % vw.order.length; vw.prev = vw.ci; show(p); }, 600);
+    paintViewer(); }
+  else if (k === "h" || k === "H" || k === "?") vwEl("vw").classList.toggle("showhelp");
+  else if (k === "z" || k === "Z") { vw.z = vw.z === 1 ? 2 : vw.z === 2 ? 4 : 1; paintViewer(); }
+  else if (k === "Escape") closeViewer();
+  else return;
+  e.preventDefault(); e.stopImmediatePropagation();
+}, true);
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches?.("textarea, input, select")) return;
+  if (e.key === "Escape") document.getElementById("exp").classList.remove("open");
+  else if (e.key === "ArrowRight") go(cur + 1);
+  else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === " ") { e.preventDefault(); document.getElementById("pp").click(); }
+});
+function feedbackMd() {
+  const L = [`# TextureFlow ${DATA.title || "experiment batch 1"} — feedback (${DATA.stamp})`, ""];
+  for (const g of DATA.groups) {
+    const s = G(g.id), cs = allCards(g).filter((c) => { const f = (fb.v || {})[c.key]; return f && (f.fav || f.rating || f.note); });
+    if (!s.winner && !s.verdict && !s.note && !cs.length) continue;
+    L.push(`## ${g.id} — ${g.title}`);
+    if (s.verdict) L.push(`- **verdict:** ${s.verdict}`);
+    if (s.winner) { const w = allCards(g).find((c) => c.variant === s.winner); L.push(`- **winner:** ${s.winner === "control" ? "control (today)" : `${w ? w.label : s.winner} (\`${s.winner}\`)`}`); }
+    if (s.note) L.push(`- **note:** ${s.note.replace(/\n/g, " ")}`);
+    for (const c of cs) { const f = fb.v[c.key];
+      L.push(`- \`${c.key}\` ${c.label}: ${[f.fav ? "★ favourite" : "", f.rating ? `rating ${f.rating}/5` : "", f.note ? `"${f.note.replace(/\n/g, " ")}"` : ""].filter(Boolean).join(" · ")}`); }
+    L.push("");
+  }
+  const n = DATA.groups.filter(reviewed).length;
+  L.push(`_${n}/${DATA.groups.length} groups reviewed._`);
+  return L.join("\n");
+}
+function openExport() {
+  document.getElementById("exptext").value = feedbackMd();
+  document.getElementById("exp").classList.add("open");
+}
+// Disk copy: POST to tools/review_server.py every 30 s while dirty, and when the tab is hidden or closed.
+// Opened as a plain file (or via a server without the endpoint) the browser copy is the only one; say so.
+const savedEl = document.getElementById("saved");
+async function saveDisk(beacon = false) {
+  if (!dirty || location.protocol === "file:") return;
+  const body = JSON.stringify({ fb, md: feedbackMd() });
+  dirty = false;
+  if (beacon) { navigator.sendBeacon("feedback", new Blob([body], { type: "application/json" })); return; }
+  try {
+    const r = await fetch("feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body });
+    if (!r.ok) throw new Error(r.status);
+    savedEl.textContent = "saved to disk " + new Date().toLocaleTimeString();
+  } catch (e) { dirty = true; savedEl.textContent = "disk save failed (browser copy kept): " + e.message; }
+}
+setInterval(saveDisk, 30000);
+// Another tab of this page saved: adopt its copy, so this tab's next save doesn't overwrite those edits.
+window.addEventListener("storage", (e) => { if (e.key === KEY && e.newValue) { try { fb = JSON.parse(e.newValue); render(); } catch (err) {} } });
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveDisk(true); });
+window.addEventListener("pagehide", () => saveDisk(true));
+if (location.protocol === "file:") savedEl.textContent = "browser only (open via tools/review_server.py to save to disk)";
+else if (!Object.keys(fb.v || {}).length && !Object.keys(fb.g || {}).length) {  // empty browser storage: restore
+  fetch("feedback.json", { cache: "no-store" }).then((r) => r.ok ? r.json() : null).then((d) => {
+    if (d && !Object.keys(fb.v || {}).length) { fb = d; try { localStorage.setItem(KEY, JSON.stringify(fb)); } catch (e) {}
+      savedEl.textContent = "restored from disk"; render(); }
+  }).catch(() => {});
+} else { dirty = true; saveDisk(); }  // push what this browser already holds
+const hashI = DATA.groups.findIndex((g) => "#" + g.id === location.hash);
+cur = hashI >= 0 ? hashI : 0; render();
+</script>
+</body>
+</html>

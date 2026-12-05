@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextureFlow pipeline ideas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --wall: #000;          /* black = no light on the wall */
+  --ink: #e6e1d6;        /* warm white light */
+  --mute: #a39e93;
+  --faint: #5f5b54;
+  --rule: #24221f;
+  --panel: #0c0b0a;
+  --amber: #ffb04a;      /* sodium */
+  --cyan: #46d2e6;
+  --magenta: #f0559e;
+  --display: "Bricolage Grotesque", "Avenir Next Condensed", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible Next", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--wall); }
+body {
+  margin: 0; background: var(--wall); color: var(--ink);
+  font: 400 17px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 3px; }
+code, .mono { font-family: var(--mono); font-size: .86em; color: #d8cfbd; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.prose { max-width: 74ch; }
+
+/* ---------- header ---------- */
+header.top { padding-top: 64px; padding-bottom: 28px; }
+h1 {
+  font: 800 clamp(44px, 7vw, 92px)/.92 var(--display);
+  letter-spacing: -.035em; margin: 0 0 22px;
+  font-variation-settings: "opsz" 96;
+  background: linear-gradient(100deg, var(--amber), var(--magenta) 48%, var(--cyan));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  width: fit-content;
+}
+header.top p { margin: 0 0 10px; color: var(--mute); font-size: 19px; }
+header.top p strong { color: var(--ink); font-weight: 600; }
+nav.jump { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; font-size: 15px; }
+
+h2 {
+  font: 600 clamp(28px, 3.4vw, 40px)/1.05 var(--display); letter-spacing: -.02em;
+  margin: 0 0 14px;
+}
+h3 { font: 600 21px/1.2 var(--display); margin: 0 0 6px; letter-spacing: -.01em; }
+section { padding: 52px 0 18px; border-top: 1px solid var(--rule); }
+.lede { color: var(--mute); margin: 0 0 26px; }
+
+/* ---------- diagram ---------- */
+.diagram { background: var(--wall); border: 1px solid var(--rule); border-radius: 14px; padding: 10px; }
+.diagram svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--body); fill: var(--ink); }
+svg .t-dim { fill: var(--mute); }
+svg .t-faint { fill: var(--faint); }
+svg .t-mono { font-family: var(--mono); fill: #d8cfbd; }
+svg .t-head { font-family: var(--display); font-weight: 600; }
+svg .box { fill: var(--panel); stroke: #34312c; }
+svg .wire { stroke: #4a463f; stroke-width: 1.4; fill: none; }
+svg .win { mix-blend-mode: screen; fill: none; stroke-width: 15; stroke-linecap: butt; opacity: .78; }
+.ring-caption { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  color: var(--mute); font-size: 14px; padding: 8px 8px 2px; }
+.ring-caption button {
+  background: none; border: 1px solid #3a3731; color: var(--ink); border-radius: 999px;
+  padding: 3px 12px; font: 600 13px var(--body); cursor: pointer;
+}
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px 34px; margin: 30px 0 8px; }
+.fact { border-left: 2px solid var(--c, var(--amber)); padding: 2px 0 2px 16px; }
+.fact p { margin: 0; color: var(--mute); font-size: 15.5px; }
+.fact p b { color: var(--ink); font-weight: 600; }
+
+/* ---------- ideas ---------- */
+.controls { display: flex; flex-wrap: wrap; gap: 12px 26px; align-items: center; margin: 4px 0 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  border: 1px solid #3a3731; background: none; color: var(--mute);
+  border-radius: 999px; padding: 6px 14px; font: 600 14px var(--body); cursor: pointer;
+}
+.chip[aria-pressed="true"] { color: var(--wall); background: var(--ink); border-color: var(--ink); }
+.chip .n { opacity: .6; font-weight: 400; margin-left: 4px; }
+label.sort { color: var(--mute); font-size: 14px; display: flex; gap: 8px; align-items: center; }
+select {
+  background: var(--panel); color: var(--ink); border: 1px solid #3a3731; border-radius: 8px;
+  padding: 6px 10px; font: 400 14px var(--body);
+}
+.legend { color: var(--faint); font-size: 13.5px; margin: -6px 0 18px; }
+.legend i { font-style: normal; }
+
+.idea { border-top: 1px solid var(--rule); }
+.idea:last-child { border-bottom: 1px solid var(--rule); }
+.idea > button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: grid; grid-template-columns: 76px 1fr auto; gap: 18px; align-items: start;
+  padding: 18px 6px;
+}
+.idea > button:focus-visible { outline: 2px solid var(--amber); outline-offset: -2px; }
+.idea > button:hover h3 { color: #fff; }
+.tag-theme { font: 500 12.5px/1.2 var(--mono); padding-top: 5px; color: var(--c); }
+.idea h3 { color: var(--ink); }
+.idea .line { color: var(--mute); margin: 0; font-size: 15.5px; }
+.idea .status { display: inline-block; margin-top: 7px; font-size: 12.5px; color: var(--faint); }
+.meters { display: grid; grid-template-columns: auto auto; gap: 3px 10px; align-items: center; padding-top: 4px; }
+.meters span.k { font-size: 12.5px; color: var(--faint); text-align: right; }
+.pips { display: inline-flex; gap: 4px; }
+.pip { width: 18px; height: 6px; border-radius: 3px; background: #23211e; }
+.pip.on { background: var(--pc); box-shadow: 0 0 8px var(--pc); }
+.detail { display: none; padding: 0 6px 24px 100px; }
+.idea.open .detail { display: block; }
+.idea.open > button h3 { color: #fff; }
+dl.kv { display: grid; grid-template-columns: 150px 1fr; gap: 9px 20px; margin: 0; max-width: 980px; }
+dl.kv dt { color: var(--faint); font-size: 14px; padding-top: 2px; }
+dl.kv dd { margin: 0; font-size: 15.5px; }
+dl.kv dd.first { color: var(--amber); }
+
+/* ---------- top 5 ---------- */
+ol.top { list-style: none; padding: 0; margin: 0; counter-reset: t; }
+ol.top li {
+  counter-increment: t; display: grid; grid-template-columns: 70px 1fr; gap: 18px;
+  padding: 20px 0; border-top: 1px solid var(--rule);
+}
+ol.top li::before {
+  content: counter(t); font: 800 54px/0.9 var(--display); color: transparent;
+  -webkit-text-stroke: 1.3px var(--amber);
+}
+ol.top li p { margin: 4px 0 0; color: var(--mute); max-width: 82ch; }
+ol.top li p b { color: var(--ink); font-weight: 600; }
+.wild { margin-top: 18px; padding: 16px 20px; border: 1px dashed #3a3731; border-radius: 12px; color: var(--mute); max-width: 92ch; }
+.wild b { color: var(--ink); }
+
+footer { padding-top: 40px; padding-bottom: 70px; color: var(--faint); font-size: 14px; border-top: 1px solid var(--rule); margin-top: 40px; }
+footer p { max-width: 96ch; }
+
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .wrap { padding: 0 16px; }
+  .idea > button { grid-template-columns: 1fr; gap: 8px; }
+  .tag-theme { padding-top: 0; }
+  .meters { grid-template-columns: auto auto auto auto auto auto; justify-content: start; }
+  .detail { padding-left: 6px; }
+  dl.kv { grid-template-columns: 1fr; gap: 2px; }
+  dl.kv dd { margin-bottom: 10px; }
+  ol.top li { grid-template-columns: 44px 1fr; }
+  ol.top li::before { font-size: 38px; }
+  .diagram { overflow-x: auto; }
+  .diagram svg { min-width: 900px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header class="top wrap">
+  <h1>TextureFlow pipeline ideas</h1>
+  <p class="prose"><strong>How the pipeline renders a loop today, and 26 ways it could serve WZRD better:</strong> more to play with live, darker and steadier light, and faster finals, all without losing the old, weird SD1.5 look.</p>
+  <p class="prose">Read from the code at <code>c791a7e</code> (22 Oct 2026, native denoiser, cfg 1.6). No code changed, no GPU spent. Every cost or speed figure marked "est." is a guess until it's rendered.</p>
+  <nav class="jump"><a href="#today">The algorithm today</a><a href="#ideas">All ideas</a><a href="#top5">Top 5 to do next</a></nav>
+</header>
+
+<section id="today">
+<div class="wrap">
+  <h2>The algorithm today</h2>
+  <p class="lede prose">One render traced from args to the four mp4s, at the default full-HD settings: a 7 s loop at 1920×1080. The bar at the bottom shows where the 80 seconds go (measured on the hd_regions case, RTX PRO 6000).</p>
+
+  <div class="diagram">
+  <svg id="pipe" viewBox="0 0 1200 600" role="img" aria-labelledby="pipeTitle pipeDesc">
+    <title id="pipeTitle">TextureFlow pipeline, inputs to output</title>
+    <desc id="pipeDesc">Inputs (style images, shape input, style map, diffusion mask) feed a first diffusion pass over 56 frames in looped 16-frame windows; then decode, auto levels, latent upscale pass, ESRGAN, RIFE to 24 fps and encode. Time bar: sampling 38 s, latent pass 23 s, the rest about 19 s.</desc>
+    <defs>
+      <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#6a655c"/></marker>
+    </defs>
+
+    <!-- inputs -->
+    <text x="22" y="34" class="t-head" font-size="16">Inputs</text>
+    <g font-size="13">
+      <rect class="box" x="20" y="48" width="250" height="78" rx="9"/>
+      <text x="34" y="70" font-weight="600">1–6 style images</text>
+      <text x="34" y="90" class="t-dim">cropped to 1024², CLIP-ViT-H, then</text>
+      <text x="34" y="108" class="t-mono" font-size="12">16 tokens × 768 per style</text>
+
+      <rect class="box" x="20" y="138" width="250" height="78" rx="9"/>
+      <text x="34" y="160" font-weight="600">Shape input (image, GIF, video)</text>
+      <text x="34" y="180" class="t-dim">fit to 768×432, edge preprocessor</text>
+      <text x="34" y="198" class="t-mono" font-size="12">56 × 432 × 768 hint frames</text>
+
+      <rect class="box" x="20" y="228" width="250" height="96" rx="9"/>
+      <text x="34" y="250" font-weight="600">Style map</text>
+      <text x="34" y="270" class="t-dim">grey band animation (or the shape</text>
+      <text x="34" y="288" class="t-dim">input's colours), k-means, blur</text>
+      <text x="34" y="308" class="t-mono" font-size="12">n masks × 56 × 432 × 768</text>
+
+      <rect class="box" x="20" y="336" width="250" height="78" rx="9"/>
+      <text x="34" y="358" font-weight="600">Diffusion mask</text>
+      <text x="34" y="378" class="t-dim">grown 3 px, blurred 9 px: where</text>
+      <text x="34" y="396" class="t-dim">sampling may change pixels</text>
+    </g>
+    <path class="wire" d="M270 87 H298" marker-end="url(#arr)"/>
+    <path class="wire" d="M270 177 H298" marker-end="url(#arr)"/>
+    <path class="wire" d="M270 276 H298" marker-end="url(#arr)"/>
+    <path class="wire" d="M270 375 H298" marker-end="url(#arr)"/>
+
+    <!-- first pass -->
+    <rect x="300" y="22" width="548" height="404" rx="12" fill="none" stroke="#3a3731"/>
+    <text x="318" y="48" class="t-head" font-size="16">First pass: the look is made here</text>
+    <text x="318" y="68" class="t-mono" font-size="12">latent 56 × 4 × 54 × 96, from noise, or from the shape input</text>
+    <g id="ring"></g>
+    <g font-size="12.5">
+      <text x="604" y="112" font-weight="600">Each UNet call sees 16 frames</text>
+      <text x="604" y="131" class="t-dim">SD1.5 checkpoint + AnimateLCM</text>
+      <text x="604" y="148" class="t-dim">LoRA, motion module after every</text>
+      <text x="604" y="165" class="t-dim">block (scale 1.1, effect 1.1)</text>
+      <text x="604" y="194" font-weight="600">Style i only inside mask i</text>
+      <text x="604" y="213" class="t-dim">IP-Adapter Plus, weight 1.25, added</text>
+      <text x="604" y="230" class="t-dim">to 15 of 16 cross-attentions</text>
+      <text x="604" y="259" font-weight="600">ControlNet, first 60 % of steps</text>
+      <text x="604" y="278" class="t-dim">strength 0.45, hint sliced per window</text>
+      <text x="604" y="307" font-weight="600">LCM, 10 steps</text>
+      <text x="604" y="326" class="t-dim">cfg 1.6 on the first 7 (two UNet</text>
+      <text x="604" y="343" class="t-dim">passes each), then 1.0 (one pass)</text>
+      <text x="604" y="372" class="t-dim">fresh independent noise per frame</text>
+      <text x="604" y="389" class="t-dim">and per step; prompt is empty</text>
+    </g>
+
+    <!-- finishing chain -->
+    <path class="wire" d="M848 220 H870" marker-end="url(#arr)"/>
+    <text x="874" y="34" class="t-head" font-size="16">Finishing</text>
+    <g font-size="13">
+      <rect class="box" x="872" y="48" width="308" height="50" rx="9"/>
+      <text x="886" y="69" font-weight="600">VAE decode, auto levels</text>
+      <text x="886" y="88" class="t-dim">one curve per loop, 5 % of pixels to black</text>
+      <rect class="box" x="872" y="108" width="308" height="68" rx="9"/>
+      <text x="886" y="129" font-weight="600">Latent upscale pass</text>
+      <text x="886" y="148" class="t-dim">1024×576, re-diffuse 6 steps at 0.38</text>
+      <text x="886" y="166" class="t-dim">same styles, no ControlNet, cfg 1</text>
+      <rect class="box" x="872" y="186" width="308" height="50" rx="9"/>
+      <text x="886" y="207" font-weight="600">ESRGAN ×2 (Nomos compact)</text>
+      <text x="886" y="226" class="t-mono" font-size="12">2048×1152, then 1920×1080</text>
+      <rect class="box" x="872" y="246" width="308" height="68" rx="9"/>
+      <text x="886" y="267" font-weight="600">Close the loop, RIFE ×3</text>
+      <text x="886" y="286" class="t-dim">append frame 0, interpolate, drop it again</text>
+      <text x="886" y="304" class="t-mono" font-size="12">56 frames at 8 fps → 168 at 24 fps</text>
+      <rect class="box" x="872" y="324" width="308" height="50" rx="9"/>
+      <text x="886" y="345" font-weight="600">Encode four mp4s</text>
+      <text x="886" y="364" class="t-dim">final, first pass, two previews</text>
+      <rect x="872" y="384" width="308" height="42" rx="9" fill="none" stroke="var(--amber)" stroke-dasharray="3 4"/>
+      <text x="886" y="410" fill="var(--amber)">WZRD: HAP, added onto the wall, looped</text>
+    </g>
+
+    <!-- time bar -->
+    <text x="22" y="472" class="t-head" font-size="16">Where the 80 s go</text>
+    <text x="22" y="492" class="t-dim" font-size="12.5">seconds per stage, full-HD default render (hd_regions, 7 s loop, cfg 1.5 on 70 % of steps)</text>
+    <g id="bar"></g>
+  </svg>
+  <div class="ring-caption">
+    <span>The ring is the loop: 56 frames, six 16-frame windows. Where two windows overlap, their light adds, so those frames are computed twice. Window positions jump every step so seams never stay put.</span>
+    <button type="button" id="stepBtn" aria-live="polite">Step 1 of 10: show next</button>
+  </div>
+  </div>
+
+  <div class="facts">
+    <div class="fact" style="--c:var(--cyan)"><h3>The loop closes by wrapping</h3><p>Windows wrap around, so frame 55 and frame 0 share a window. <b>The seam is just another overlap.</b> RIFE then interpolates from the last frame back to the first.</p></div>
+    <div class="fact" style="--c:var(--magenta)"><h3>Short loops pay the most overlap</h3><p>A 7 s loop runs 6 windows per step: <b>96 frame-evaluations for 56 frames (1.71×)</b>. A 15 s loop pays 1.47×.</p></div>
+    <div class="fact" style="--c:var(--amber)"><h3>cfg is the look, at double cost</h3><p>cfg 1 was rated 2/5 and cfg 1.5 4/5. With an empty text prompt, <b>cfg mostly pushes toward the style images</b>: the second pass has their embeddings zeroed.</p></div>
+    <div class="fact" style="--c:var(--cyan)"><h3>Styles are regions, not blends</h3><p>Grey bands are drawn, then k-means recovers them as hard labels, softened by a 5 px blur. <b>Styles meet only at band edges.</b></p></div>
+    <div class="fact" style="--c:var(--magenta)"><h3>Coherence comes from one place</h3><p>The noise is independent for every frame and every step. <b>Only the motion module ties frames together.</b> Nothing in the noise knows the clip loops.</p></div>
+    <div class="fact" style="--c:var(--amber)"><h3>Pixel count is a content dial</h3><p>More pixels give more, smaller forms, not more quality (your resolution batch). <b>So a 384 px draft doesn't preview a 768 px final.</b></p></div>
+  </div>
+</div>
+</section>
+
+<section id="ideas">
+<div class="wrap">
+  <h2>All ideas</h2>
+  <p class="lede prose">Grouped by what they buy. Click a row for the details: why it matters for WZRD, where it hooks in, its risk to the look, its cost, and what to try first. Ideas already settled in earlier batches (TCD, views-only windows, IP-Adapter variants, resolution buckets, Lightning as wired, window blending: gauss-sigma fusion adopted 2026-10-22) are left out.</p>
+  <div class="controls">
+    <div class="chips" role="group" aria-label="Filter by theme" id="chips"></div>
+    <label class="sort">Sort
+      <select id="sort">
+        <option value="rank">My ranking</option>
+        <option value="impact">Impact, high first</option>
+        <option value="effort">Effort, low first</option>
+        <option value="risk">Risk to the look, low first</option>
+        <option value="value">Impact per effort</option>
+      </select>
+    </label>
+  </div>
+  <p class="legend">Three bars per idea: <i style="color:var(--amber)">impact</i> for WZRD, <i style="color:var(--cyan)">effort</i> (1 = hours, 3 = weeks or real GPU money), <i style="color:var(--magenta)">risk to the SD1.5 look</i>.</p>
+  <div id="list"></div>
+</div>
+</section>
+
+<section id="top5">
+<div class="wrap">
+  <h2>Top 5 to do next</h2>
+  <p class="lede prose">Ranked for the gig on 21 Nov: a pre-rendered library that the agent tops up live, one projector, flat walls, a ceiling and hanging fabric. Cheap, no risk to the look, and things WZRD can use immediately come first. The bigger bets follow.</p>
+  <ol class="top">
+    <li><div><h3>Draft, pick, finish</h3><p>Render first passes at the final's own settings, then finish only the one that gets picked from its saved latent. <b>Finals drop from about 80 s to about 35 s (est.), drafts become honest previews of the final, and nothing about the look changes.</b> This fixes the slowest part of show day: the operator waiting on a top-up.</p></div></li>
+    <li><div><h3>Beat-length loops and region mattes</h3><p>Two small additions that make every render performable. <b>Loops last an exact number of beats, which is a listed WZRD gap. Each style region ships as a matte the engine can gate on <code>audio.onset</code>.</b> About a day here plus one engine effect.</p></div></li>
+    <li><div><h3>Whole-surface render from the region map</h3><p>One coherent render per surface, instead of one per region, with an explicit "this region gets these styles". <b>Light and motion flow across region borders, and there are fewer renders to pay for and wait on.</b> Most of it already exists (<code>map_shape_input_to_ip_masks</code>).</p></div></li>
+    <li><div><h3>Keep the cfg look at cfg-1 cost: guidance in attention first, then guidance distillation</h3><p>cfg 1.6 is the look, and it costs half the sampling time. <b>First try the training-free route (NAG on the style-image attention): one exp knob, one <code>ab --only q1</code> render, under $1.</b> If the look doesn't hold, the same goal becomes the first trainable-graph run: a LoRA taught to match the cfg teacher in one pass. The teacher defines the look, so that's the safest training there is.</p></div></li>
+    <li><div><h3>Light budget</h3><p>Replace "5 % of pixels to black" with an arg for how much of the surface is lit, plus a flash cap. <b>Haze and flash are the two failures WZRD's checker rejects, and the audience lies looking up at the ceiling.</b> The arg takes half a day. Steering the sampler toward dark backgrounds can follow.</p></div></li>
+  </ol>
+  <div class="wild"><b>Wildcard worth half a dollar: loop-native noise.</b> Make the noise itself periodic over the loop, with a correlation knob where 0 = today. It's a few lines in <code>sampling.py</code> and could calm the boil and window seams on long loops. It also gives beat-locked loops a natural tempo dial. One <code>ab</code> on q1 plus the 15 s case settles it.</div>
+</div>
+</section>
+
+<footer class="wrap">
+  <p>Sources read: <code>tflab/pipeline.py</code>, <code>tflab/native/*</code> (sampling, attention, render, motion), <code>tflab/leaf.py</code>, <code>tflab/spec.yaml</code>; the lab's pipeline, native and benchmark references and research status table. On the WZRD side: the render engine (additive One + One, HAP, region placement, loop playhead), the textureflow and run-sheet skills, the tree-of-life recipe and <code>library.db</code> (9 TextureFlow renders, none scored). Lab ratings: 130 across 8 review batches, mostly knob sweeps on two cases. Web research on 2024–26 papers, linked inside each idea. Items the research couldn't verify are marked as such.</p>
+</footer>
+
+<script>
+const TH = {
+  expr: { name: "Expressive", c: "var(--amber)" },
+  qual: { name: "Quality", c: "var(--cyan)" },
+  speed: { name: "Speed", c: "var(--magenta)" },
+  train: { name: "Trainable graph", c: "#c9b6ff" },
+};
+// rank = my ordering; impact/effort/risk 1–3
+const IDEAS = [
+{ id: "S3", th: "speed", rank: 1, impact: 3, effort: 2, risk: 1, status: "spec written: docs/TODO/draft-pick-finish.md",
+  t: "Draft, pick, finish",
+  line: "Draft first passes at the final's own settings, then finish the chosen one from its saved latent.",
+  what: "Render several first passes (seeds, mapping modes) in parallel at the final's own first-pass size and steps. The agent or operator picks one, and only that one is finished from its saved latent: decode, latent pass, ESRGAN and RIFE. Renders are deterministic per seed, so the draft <em>is</em> the final's first pass.",
+  why: "WZRD's run-sheet already goes drafts → contact sheet → finals. But its drafts run at 384 px and 4 steps, and since pixel count changes the content, they don't predict the final. The final then re-renders everything. Live top-ups are what the operator waits on during the show.",
+  hook: "<code>tflab/service.py</code> <code>Renderer</code> gets a finish-from-latent method, with latents kept on the outputs volume; a matching <code>deploy.py</code> method; WZRD's job flow.",
+  effect: "Finishing takes about 35 s instead of about 80 s (est.: no 38 s sampling). Drafts take about 20–40 s each and run in parallel.",
+  lrisk: "None. Same pixels.",
+  cost: "1–2 days across both repos; no GPU beyond normal renders.",
+  first: "Four first passes of the tree-of-life recipe at density 0.33, finish one, and confirm its first pass matches the draft bit for bit." },
+{ id: "E1", th: "expr", rank: 2, impact: 3, effort: 1, risk: 1, status: "earlier proposal (a periodic schedule in deferred batch 3), sharpened",
+  t: "Beat-length loops",
+  line: "bpm + beats args: the loop lasts exactly N beats, and the style bands and motion pulse with the bar.",
+  what: "Add <code>bpm</code> and <code>beats</code> args. Choose the frame count so the loop is exactly N beats long, and make the style-band animation complete one cycle per bar instead of one per loop. Motion strength and style weight can then pulse on the beat. A periodic schedule repeats exactly, so the seam stays clean.",
+  why: "WZRD's transport already has a tapped BPM and a bar clock, and its feature survey lists \"clip length in beats\" as a gap. Today a 6 s loop drifts against any tempo, and the operator corrects it by hand with the rate dial. Frames come at 8 fps, so the leftover fraction of a frame would be absorbed by setting the clip rate.",
+  hook: "Step 1 frame budget in <code>pipeline.py</code>; step 4 band phase in <code>leaf.rgb_bands</code> (<code>shift = f·n/total</code> today); per-frame motion scale in <code>sampling.Denoiser._motion_step</code>; a beats playback mode in WZRD.",
+  effect: "Loops that sit on the grid, with band sweeps landing on the downbeat. No change in speed.",
+  lrisk: "Low. Same model, same steps.",
+  cost: "About a day in the lab plus the WZRD playback mode; under $1 of GPU.",
+  first: "2-, 4- and 8-beat loops at 120 BPM with bands cycling per bar, played against a click in WZRD." },
+{ id: "E2", th: "expr", rank: 3, impact: 3, effort: 1, risk: 1, status: "new",
+  t: "Region mattes as an extra output",
+  line: "Ship each style region's mask with the loop so WZRD can gate, flash or recolour regions live.",
+  what: "Step 4 already computes one soft mask per style, per frame. Ship them as a matte video aligned with the final 24 fps loop, one channel per region. The band animation is analytic, so the masks can be regenerated at 24 fps; there's no need to interpolate them.",
+  why: "WZRD adds layers together and already has audio-reactive clip effects. With mattes, the operator can gate, flash or recolour each style region on <code>audio.onset</code> live. One render becomes many performable variations instead of one fixed loop.",
+  hook: "<code>leaf.kmeans_masks</code> (step 4) → step 15 encode → a new output key; in WZRD, a <code>regionGate</code>-style effect reading the matte.",
+  effect: "New live expressiveness for about 1 s of extra encode.",
+  lrisk: "None to the render. The mattes are approximate, because a style's influence bleeds a little past its mask.",
+  cost: "Half a day here plus one engine effect.",
+  first: "Export q2's five stripe masks and gate them to the onset feed in WZRD." },
+{ id: "E3", th: "expr", rank: 4, impact: 3, effort: 1, risk: 1, status: "new",
+  t: "Whole-surface render from WZRD's region map",
+  line: "One coherent render per surface, with an explicit \"this region gets these styles\".",
+  what: "Use the surface pack's segmentation map (one flat colour per region) as the style map, with an explicit assignment of which colour gets which style images, and render the whole wall in one pass. WZRD's region masks then cut it per region.",
+  why: "Today each region gets its own render. A single pass lets motion and light flow across region borders, so the facade reads as one piece, and it costs one render instead of N. <code>map_shape_input_to_ip_masks</code> already turns flat-colour inputs into regions, but it assigns styles by brightness order (k-means clusters sorted dark to light), which an agent can't steer.",
+  hook: "Step 4: exact colour matching in place of k-means for region maps, plus a new <code>region_styles</code> arg in spec.yaml (additive, a minor version). Input comes from WZRD's pack (<code>packs/&lt;pack&gt;/masks</code>).",
+  effect: "Cohesive multi-region looks and fewer renders per show.",
+  lrisk: "Low. It's the same mechanism q1 uses today.",
+  cost: "About a day; under $1.",
+  first: "fixture-a's region map with 3 regions and 1 style each, against 3 separate region renders, on the wall." },
+{ id: "S1", th: "speed", rank: 5, impact: 3, effort: 2, risk: 2, status: "spec written: docs/TODO/nag-guidance.md",
+  t: "Guidance inside attention (NAG on the style images)",
+  line: "Get cfg's push toward the style images inside one UNet pass instead of two.",
+  what: "With an empty prompt, the cfg pass mostly guides toward the style images: the \"uncond\" branch is the same UNet with zeroed image embeddings and the negative text. Instead of running the whole UNet twice, compute both branches inside each cross-attention of a single pass and extrapolate there, normalised: Normalized Attention Guidance (NAG).",
+  why: "cfg is the look (the bisect rated cfg 1 at 2 and cfg 1.5 at 4) and costs half of sampling. Keeping the look at near cfg-1 cost brings an 80 s final toward about 65 s. It also brings the negative prompt (\"face, person\") back into the cfg-1 steps, where today it does nothing.",
+  hook: "<code>attention.UNetAttnProcessor._ip_attention</code>: <code>IPSlot</code> already holds the cond and uncond embeddings. Add the same for text cross-attention; <code>sampling.Denoiser</code> then runs at cfg 1.",
+  effect: "Sampling 38 → about 24 s (est.). NAG costs about +22 % per step against about +100 % for a cfg step here.",
+  lrisk: "Medium. It's a different guidance, so the look has to be judged against cfg 1.6. On SD1.5 the paper's gains were small with cfg on; nobody has tested it on AnimateDiff.",
+  cost: "About a day; under $1. <b>This is the one tiny probe worth running first.</b>",
+  first: "An exp knob at the paper's SD1.5 defaults (φ 2, τ 2.5, α 0.375); <code>ab --only q1</code> against cfg 1.6 and cfg 1.",
+  links: [["NAG, arXiv 2505.21179", "https://arxiv.org/abs/2505.21179"], ["ComfyUI-NAG", "https://github.com/ChenDarYen/ComfyUI-NAG"]] },
+{ id: "Q3", th: "qual", rank: 6, impact: 3, effort: 1, risk: 1, status: "new",
+  t: "Light budget instead of a fixed levels stretch",
+  line: "An arg for how much of the surface is lit, a flash cap, and optional steering toward dark backgrounds.",
+  what: "Replace \"5 % of pixels to black\" with an arg for the lit fraction of the surface, plus a cap on frame-to-frame changes in total light. Optionally, steer the sampler toward dark backgrounds by nudging each step's predicted image's low-frequency brightness toward the budget.",
+  why: "Additive light means grey lights up the wall. WZRD's <code>check_frames</code> fails <code>haze</code> (10th-percentile luma above 10) and <code>flash</code> (the gig audience lies looking up). Auto levels fixes the floor after the fact with one global stretch. It can't make a style image with a bright sky compose on black, which is exactly what the tree-of-life recipe's own note complains about.",
+  hook: "Step 11b <code>stretch_levels</code> (expose <code>LEVELS_CLIP</code>, add a flash limiter over the loop); the x0 update inside <code>sampling.sample</code> for steering.",
+  effect: "Fewer renders failing the checks on show day, and darker, punchier walls.",
+  lrisk: "Low as an arg. Medium for in-loop steering, which changes composition.",
+  cost: "Half a day for the arg; 1–2 days for steering; under $1.",
+  first: "The tree-of-life recipe (bright-sky styles) at lit fractions 0.2, 0.4 and 0.7." },
+{ id: "T1", th: "train", rank: 7, impact: 3, effort: 2, risk: 1, status: "new",
+  t: "Guidance distillation as the first training run",
+  line: "A LoRA learns to reproduce the cfg-1.6 output in one UNet pass.",
+  what: "Train a small LoRA so that one cfg-1 UNet pass reproduces today's cfg-1.6 prediction at the same noise level. The teacher is the frozen stack with cfg; the student is the same stack plus the LoRA. The loss covers one 16-frame window and one denoiser call, with no VAE, no sampler loop and no target videos.",
+  why: "It's exactly the \"one denoiser call\" setup the trainable-graph sprint ends on, so it's the natural first objective. The teacher defines the look, which makes it the lowest-risk training there is. It removes the second UNet pass on 7 of 10 steps. It's also the fallback if NAG (above) doesn't hold the look.",
+  hook: "<code>tflab/native/train.py</code> (the sprint's planned entry), a peft LoRA on the UNet attention; training data are conditioning sets (style images, shape clips, masks) at random noise levels.",
+  effect: "Sampling 38 → about 22 s (est.), with the look close to the teacher.",
+  lrisk: "Low.",
+  cost: "2–3 days after the sprint; est. $5–15 of GPU (ask first, it's over $5).",
+  first: "200 conditioning sets from q-like inputs; check student against teacher on q1's first pass.",
+  links: [["On distillation of guided diffusion models, arXiv 2210.03142", "https://arxiv.org/abs/2210.03142"]] },
+{ id: "Q1", th: "qual", rank: 8, impact: 2, effort: 1, risk: 2, status: "spec written: docs/TODO/loop-noise.md",
+  t: "Loop-native noise",
+  line: "Make the noise itself periodic over the loop, with a correlation knob (0 = today).",
+  what: "Build each frame's noise as a smooth periodic function of its place in the loop: a few random noise tensors weighted by cos and sin of the loop phase, normalised so it stays Gaussian. Mix it with today's independent per-frame noise through a correlation knob. The loop then closes in the noise itself, and the harmonics set how fast content can change.",
+  why: "Today every frame and every LCM step draws fresh independent noise, and coherence comes only from the motion module. Correlated noise is the classic video-diffusion fix for boil and flicker (PYoCo). Mobius closes loops training-free by joining start and end noise into a cycle, which this does natively. Putting energy at the beat frequency gives beat-length loops a tempo dial.",
+  hook: "<code>sampling.comfy_noise</code> (start noise) and the per-step <code>torch.randn</code> re-noise in <code>sampling.sample</code>.",
+  effect: "Calmer, more coherent motion; possibly fewer visible window seams.",
+  lrisk: "Medium. Too much correlation freezes motion, because AnimateDiff was trained on independent noise. That's why it needs the knob.",
+  cost: "Half a day; under $1.",
+  first: "Correlation 0, 0.3 and 0.6 on q1 and the 15 s case; judge flicker and the first-pass jerk metric.",
+  links: [["PYoCo (correlated video noise), arXiv 2305.10474", "https://arxiv.org/abs/2305.10474"], ["Mobius (training-free loops), arXiv 2502.20307", "https://arxiv.org/abs/2502.20307"], ["FreeNoise, arXiv 2310.15169", "https://arxiv.org/abs/2310.15169"]] },
+{ id: "E4", th: "expr", rank: 9, impact: 2, effort: 1, risk: 2, status: "spec written: docs/TODO/text-prompt.md",
+  t: "Text prompts, global and per region",
+  line: "The positive prompt is empty today; give agents a prompt arg and per-region prompts.",
+  what: "Add a <code>prompt</code> arg (the text encoder already runs, on an empty string) and optional per-region prompts through the same masked cross-attention the style images use. Expose the negative prompt too.",
+  why: "WZRD's agents work in words, and its design spec asks for \"type a description plus a reference image\". A prompt can steer content the images can't (\"bioluminescent jellyfish\", \"no sky\"), and per-region text gives each surface region its own subject.",
+  hook: "<code>native/render.py::_denoiser</code> (<code>sd.text(\"\")</code>); <code>attention.UNetAttnProcessor</code> for masked regional text, modelled on <code>_slot</code>; spec.yaml additive args.",
+  effect: "A new control axis at zero cost.",
+  lrisk: "Low at the default (empty). Strong prompts can pull toward generic SD imagery, so leave it empty by default and put guidance in the skill.",
+  cost: "Half a day global, about a day regional; under $1.",
+  first: "q1 with three prompts of rising specificity, against no prompt." },
+{ id: "S2", th: "speed", rank: 10, impact: 1, effort: 1, risk: 1, status: "spec written: docs/TODO/window-tiling.md",
+  t: "Even window tiling and one ControlNet pass per frame",
+  line: "Stop short loops paying 1.7× for overlap, and compute ControlNet once per frame.",
+  what: "(a) Pick the window stride so windows tile the loop evenly: a 56-frame loop runs 6 windows (96 frame-evaluations), a 15 s loop 11 windows (1.47×). (b) ControlNet is per-frame, so compute its residuals once per frame per step and slice them, instead of recomputing for every overlapping window.",
+  why: "Short loops, which most VJ loops and all of WZRD's drafts are, pay the most overlap.",
+  hook: "<code>sampling.looped_windows</code>, <code>Denoiser._control</code>.",
+  effect: "Sampling −10–20 % on 6–8 s loops (est.).",
+  lrisk: "Low. (a) moves the seams, so check them; (b) is near pixel-identical.",
+  cost: "Half a day; under $0.5.",
+  first: "Count frame-evaluations per loop length, then <code>ab --only q1</code>." },
+{ id: "E5", th: "expr", rank: 11, impact: 2, effort: 2, risk: 2, status: "spec written: docs/TODO/style-fields.md",
+  t: "Procedural style fields",
+  line: "Soft, flowing style maps (curl noise, edge-inward growth, time crossfades) instead of hard bands.",
+  what: "Generate the style weights directly as soft fields, instead of drawing grey bands and k-means-clustering them back into hard regions. Candidates: curl-noise flows; fields that grow inward from the region edge (the surface mask's distance map); whole-frame crossfades in time (A → B → C → A); sweeps that follow the shape clip's optical flow.",
+  why: "Today's 12 mapping modes are geometric bands, k-means-clustered back into regions and then blurred (σ = 10 % of the short side). So borders do blend, but as a sum of two styles' attention outputs, not as an in-between conditioning. Soft fields give real blends and motion shaped by the surface, for example a second style creeping along the fabric's edges.",
+  hook: "Step 4: a field generator in place of <code>leaf.rgb_bands</code> + <code>leaf.kmeans_masks</code>. <code>IPSlot.mask</code> is already a float per pixel per frame, so the denoiser needs nothing new.",
+  effect: "A new motion vocabulary for style mapping. Skipping k-means also saves a little time.",
+  lrisk: "Medium. Two styles at 50 % each may turn to mush, so test blend widths.",
+  cost: "1–2 days; about $1.",
+  first: "Curl noise, edge-inward and a time crossfade on q2's five styles." },
+{ id: "E6", th: "expr", rank: 12, impact: 2, effort: 1, risk: 1, status: "earlier research, never rendered",
+  t: "Tileable textures",
+  line: "Circular padding: frames tile in X/Y, so the clip repeats in space and time.",
+  what: "Switch every UNet, ControlNet and VAE convolution to circular padding in X and/or Y, so each frame tiles seamlessly. Since the time axis already loops, the clip becomes periodic in x, y and t.",
+  why: "One small tile can cover a wide wall or the ceiling at high resolution, wrap around fabric, and be scrolled by WZRD's engine for endless drift with no extra render.",
+  hook: "<code>native/models.py</code> (<code>padding_mode=\"circular\"</code> on Conv2d) and <code>native/vae.py</code>. Style masks must tile too: stripes do, circles don't.",
+  effect: "A new output type; a tile renders faster than a full wall.",
+  lrisk: "Low per frame, but untested with AnimateDiff anywhere.",
+  cost: "Half a day plus a lab case; under $1.",
+  first: "A case without a shape input, tiled in X, shown three across in WZRD.",
+  links: [["Tiled Diffusion, arXiv 2412.15185", "https://arxiv.org/abs/2412.15185"], ["Circular latent windows, arXiv 2511.01513", "https://arxiv.org/abs/2511.01513"]] },
+{ id: "S4", th: "speed", rank: 13, impact: 2, effort: 2, risk: 1, status: "earlier proposal (deferred), revisited",
+  t: "Compile the UNet",
+  line: "torch.compile the native UNet, motion module and ControlNet; windows are always 16 frames.",
+  what: "Compile the native UNet, motion module and ControlNet. Every window is 16 frames, so one render has a single shape.",
+  why: "It was deferred because compiled graphs specialise per size and production sizes vary. That objection is weaker now: the code is plain PyTorch, WZRD uses a handful of output sizes, and a warm container compiles once per size.",
+  hook: "<code>native/render.py::Models.stack</code>; the deploy snapshot.",
+  effect: "−15–30 % on sampling and the latent pass (est.); the first render at each size costs +30–60 s.",
+  lrisk: "None to the look; the numbers drift in the last bits.",
+  cost: "About a day; about $1.",
+  first: "Compile with dynamic height and width; bench the HD case warm." },
+{ id: "T3", th: "train", rank: 14, impact: 2, effort: 2, risk: 2, status: "earlier proposal (tiny upscaler), sharpened",
+  t: "A small super-resolution net in place of the latent pass and ESRGAN",
+  line: "Train a small video SR net on our own (first pass → final) pairs.",
+  what: "Train a small video super-resolution net on our own pairs of first pass and final. The latent pass is deterministic, so the teacher data is free to generate.",
+  why: "The latent pass (23 s) plus ESRGAN (5 s) is the second-biggest cost, and it's a fixed function of the first pass, which makes it an ideal distillation target.",
+  hook: "Steps 12–13 in <code>pipeline.py</code>.",
+  effect: "28 s → about 3 s (est.).",
+  lrisk: "Medium. The latent pass adds SD-ish detail that a small net may smooth away.",
+  cost: "3–5 days; est. $10–20 (ask first).",
+  first: "300 pairs from varied cases; compare on the two HD cases in the review page." },
+{ id: "T2", th: "train", rank: 15, impact: 3, effort: 3, risk: 2, status: "earlier proposal (distilled student)",
+  t: "Step distillation to 4 steps, conditioning on",
+  line: "DMD2 or consistency distillation with masked styles, ControlNet and windows active.",
+  what: "Distil today's 10-step stack into a 4-step student while the real conditioning is active: masked styles, ControlNet and looped windows. Use DMD2 or consistency distillation, starting from T1's LoRA.",
+  why: "Sampling and the latent pass are three quarters of the render. Four steps would roughly halve both, and it's the road to a live mode. AnimateDiff-Lightning (the off-the-shelf version) already failed as wired.",
+  hook: "<code>tflab/native/train.py</code>; LoRAs on the UNet and the motion module.",
+  effect: "Final about 80 → about 45 s (est.).",
+  lrisk: "Medium. Few-step students smooth texture, which is the weird look's home.",
+  cost: "est. $60–100 (ask first).",
+  first: "After T1: a single-window pilot on the q cases.",
+  links: [["DMD2, arXiv 2405.14867", "https://arxiv.org/abs/2405.14867"], ["AnimateLCM, arXiv 2402.00769", "https://arxiv.org/abs/2402.00769"]] },
+{ id: "E7", th: "expr", rank: 16, impact: 2, effort: 2, risk: 1, status: "new",
+  t: "Loop bridges",
+  line: "A short clip that morphs from loop A's end into loop B's start.",
+  what: "Render a short clip that starts on loop A's last frames and ends on loop B's first frames. Pin those frames with the existing noise mask (black = keep), and let the windows run open instead of closed.",
+  why: "During a set, WZRD swaps clips per region from its decks, which today means a cut or a crossfade between two unrelated loops. A bridge morphs one texture into the next on the wall.",
+  hook: "<code>sampling.looped_windows(closed_loop=False)</code>; a per-frame noise mask (steps 5 and 10); the shape input = A's and B's frames (img2img).",
+  effect: "A new capability for live sets.",
+  lrisk: "Low.",
+  cost: "About a day; under $1.",
+  first: "A 3 s bridge between two q renders, played A → bridge → B." },
+{ id: "T4", th: "train", rank: 17, impact: 2, effort: 2, risk: 1, status: "earlier proposal (taste model), re-scoped",
+  t: "A taste signal: rank drafts first, fine-tune later",
+  line: "Pairwise votes → a small scorer on CLIP/DINO features → rank drafts; reward-tune only once it's trustworthy.",
+  what: "Build a pairwise \"which loop is better\" page on WZRD's real renders. Train a small head on frozen CLIP or DINO features. Use it first to rank drafts (with draft, pick, finish), and only later as a reward for fine-tuning (DRaFT- or VADER-style).",
+  why: "The lab's 130 ratings are mostly knob sweeps on two inputs, and WZRD's library has 9 test renders, none scored. A weak model can still rank drafts usefully, but fine-tuning against a weak model overfits, and generic aesthetic scorers punish the weird look. PPD (CVPR 2025) shows personal preference is learnable from few pairs.",
+  hook: "The review UI (<code>tools/batch_review.py</code>) or a WZRD Studio page; the scorer is called in the draft step.",
+  effect: "Agents pick the seeds you'd pick.",
+  lrisk: "Low as a ranker; high as a training reward.",
+  cost: "Page half a day, model a day; no GPU.",
+  first: "100 pairwise votes on show-day renders.",
+  links: [["PPD, arXiv 2501.06655", "https://arxiv.org/abs/2501.06655"], ["VADER, arXiv 2407.08737", "https://arxiv.org/abs/2407.08737"], ["DRaFT, arXiv 2309.17400", "https://arxiv.org/abs/2309.17400"]] },
+{ id: "Q6", th: "qual", rank: 18, impact: 1, effort: 1, risk: 1, status: "earlier research, never rendered",
+  t: "ControlNet in the latent pass",
+  line: "Re-attach the shape ControlNet (low strength) during the upscale pass.",
+  what: "Re-attach the same ControlNet, at low strength and for the early steps only, during the latent upscale pass.",
+  why: "Step 12 runs without control. In surface-hugging renders (WZRD's Scribble setup), edges can drift off the surface lines after the first pass got them right.",
+  hook: "<code>native/render.py::latent_pass</code> (it passes <code>control=None</code> today).",
+  effect: "A tighter fit to the surface at HD, for about +3 s.",
+  lrisk: "Low.",
+  cost: "An hour; under $0.5.",
+  first: "hd_scribble with ControlNet at 0 and at 0.3 in the latent pass." },
+{ id: "Q5", th: "qual", rank: 19, impact: 1, effort: 1, risk: 2, status: "earlier research, never rendered",
+  t: "FreeU as a character knob",
+  line: "Re-weight backbone vs skip features: a free saturation and painterliness dial.",
+  what: "Re-weight the UNet's backbone features against its skip connections at inference, with two numbers per resolution. It's free.",
+  why: "The cheapest look dial there is. It can push toward saturated and painterly (the weird direction) or calm things down, and agents could get it as an arg.",
+  hook: "The native UNet's up blocks (diffusers has <code>enable_freeu</code>).",
+  effect: "A look change at zero cost.",
+  lrisk: "It's a look change by design, and there are no AnimateDiff-specific values.",
+  cost: "An hour; under $0.5.",
+  first: "b1 1.1–1.3 and b2 1.2–1.4 on q1 and q2.",
+  links: [["FreeU, arXiv 2309.11497", "https://arxiv.org/abs/2309.11497"]] },
+{ id: "E8", th: "expr", rank: 20, impact: 2, effort: 3, risk: 2, status: "earlier research",
+  t: "Motion from the shape clip (warped noise)",
+  line: "Warp the noise along the shape clip's optical flow so the texture moves with it.",
+  what: "Warp the noise along the shape clip's optical flow, so the texture moves with the source's motion rather than only following its edges. The warp has to be cyclic to keep the loop.",
+  why: "When the shape input is a motion clip (a dancer, smoke, an animated logo), only the ControlNet edges carry its motion today, and the texture boils in place.",
+  hook: "<code>sampling.comfy_noise</code> and the per-step noise in <code>sample()</code>; flow from the step-3 frames.",
+  effect: "Motion transfer and less texture sticking.",
+  lrisk: "Medium. Go-with-the-Flow fine-tunes its model to read warped noise. Warping alone, without training, is a weaker effect on AnimateLCM.",
+  cost: "2–3 days training-free; a motion LoRA later, on the trainable graph.",
+  first: "kijai's VideoNoiseWarp approach on one motion clip, sweeping its degradation knob.",
+  links: [["Go-with-the-Flow, arXiv 2501.08331", "https://arxiv.org/abs/2501.08331"], ["How I Warped Your Noise (ICLR 2024)", "https://arxiv.org/abs/2504.03072"], ["ComfyUI-VideoNoiseWarp", "https://github.com/kijai/ComfyUI-VideoNoiseWarp"]] },
+{ id: "T5", th: "train", rank: 21, impact: 2, effort: 3, risk: 2, status: "earlier research (motion LoRAs)",
+  t: "A house motion LoRA, trained on loops",
+  line: "Fine-tune the motion module alone on your best loops, with windows that wrap.",
+  what: "Fine-tune a LoRA on the motion module only, using your best loops as data and windows that wrap around the seam.",
+  why: "AnimateLCM never saw a periodic clip, and WZRD only ever needs periodic clips. A house motion (slow breathing, flowing) is part of the visual vocabulary the WZRD design spec asks for. MotionDirector-style training needs only a few clips.",
+  hook: "<code>native/motion.py</code> + peft; the trainable-graph sprint.",
+  effect: "A signature motion; maybe better loop seams.",
+  lrisk: "Medium. With few clips it can overfit to one motion.",
+  cost: "3–5 days; est. $10–30 (ask first).",
+  first: "10 favourite loops, one LoRA, A/B on q1 and q2.",
+  links: [["MotionDirector, arXiv 2310.08465", "https://arxiv.org/abs/2310.08465"]] },
+{ id: "S6", th: "speed", rank: 22, impact: 3, effort: 3, risk: 3, status: "earlier proposal (live mode), unreviewed",
+  t: "A live sibling mode",
+  line: "A real-time SD1.5 renderer with the same style regions, reacting to WZRD's audio.",
+  what: "A second, real-time renderer for the show itself: SD1.5 with the same IP-Adapter region masks at 1–2 steps (a distilled student, or StreamV2V's feature bank of past frames), streaming 512 px frames to WZRD and reacting to its audio bands and onsets.",
+  why: "Offline loops can't react to the guitarist. StreamV2V runs SD1.5 + LCM at 20 fps on an A100 without training; StreamDiffusion reaches about 38 fps at 4 LCM steps on a 4090. StreamDiffusionV2 is built on Wan, so it doesn't have the SD1.5 look.",
+  hook: "A new app reusing <code>tflab/native</code>'s models; WZRD takes it as a live video input.",
+  effect: "A new mode; less stable than loops.",
+  lrisk: "High. It loses the motion module's 16-frame windows, which are where the coherence comes from.",
+  cost: "1–2 weeks; GPU hours for every show.",
+  first: "StreamV2V with our checkpoint and IP-Adapter on one GPU, to see whether the look survives.",
+  links: [["StreamV2V, arXiv 2405.15757", "https://arxiv.org/abs/2405.15757"], ["StreamDiffusion, arXiv 2312.12491", "https://arxiv.org/abs/2312.12491"], ["StreamDiffusionV2, arXiv 2511.07399", "https://arxiv.org/abs/2511.07399"]] },
+{ id: "T6", th: "train", rank: 23, impact: 2, effort: 3, risk: 2, status: "new",
+  t: "A fine-tune that composes on black",
+  line: "Reward darkness, sparsity and no flashes, through a GPU-side decode.",
+  what: "Use a reward for darkness, sparse light and no flashes, backpropagated through a GPU-side VAE decode into a LoRA (DRaFT-style), so the model learns to compose on black instead of having levels stretched afterwards.",
+  why: "This is the trained version of the light budget. For additive projection, black backgrounds are the whole game, and the style images often have bright skies or paper.",
+  hook: "<code>tflab/native/train.py</code>; a GPU-side <code>vae.decode</code> that keeps the graph.",
+  effect: "Darker compositions by construction.",
+  lrisk: "Medium. It could darken toward murk; the light-budget arg is the cheap first step.",
+  cost: "3–5 days; est. $10–30 (ask first).",
+  first: "Only if the light-budget arg falls short." },
+{ id: "Q7", th: "qual", rank: 24, impact: 1, effort: 1, risk: 1, status: "earlier research (WZRD side)",
+  t: "Surface compensation",
+  line: "A per-pixel gain map from the lit-surface photo so colours read true on the real material.",
+  what: "Build a per-pixel gain map from the surface pack's lit photo: brighter where the wall reflects little, zero where it doesn't reflect at all. Apply it in WZRD's shader, or as a TextureFlow <code>light_map</code> arg.",
+  why: "The same clip looks different on red brick and on white plaster. Compensation makes the texture read as intended on the real material. This gig is flat walls and fabric, so it matters less now and more for facades.",
+  hook: "WZRD's engine (preferred), or step 11b.",
+  effect: "Truer colour on textured surfaces.",
+  lrisk: "None to the render.",
+  cost: "Half a day to a day in WZRD; no GPU.",
+  first: "A gain map from <code>surface_lit</code> on the kasbah facade test.",
+  links: [["ConPhyG, arXiv 2606.22477", "https://arxiv.org/abs/2606.22477"], ["CompenNeSt++, arXiv 2008.00965", "https://arxiv.org/abs/2008.00965"]] },
+{ id: "E9", th: "expr", rank: 25, impact: 1, effort: 1, risk: 1, status: "earlier proposal (deferred batch 3), easier now",
+  t: "Per-region motion and strength",
+  line: "Motion scale, style weight and cfg set per region via the masks.",
+  what: "Set motion scale, style weight and cfg per region through the style masks: calm motion on one surface region, lively on another.",
+  why: "It was planned for batch 3 through ComfyUI's mask inputs. In the native code it's a per-token multiplier in the motion attention and the IP-Adapter slot, so it's simpler now and pairs well with whole-surface renders.",
+  hook: "<code>native/motion.py</code> (the k scale per token), <code>attention.IPSlot.weight</code>.",
+  effect: "Different energy per region in one render.",
+  lrisk: "Low; region borders could show a motion discontinuity.",
+  cost: "Half a day; under $1.",
+  first: "Calm and lively halves on q2." },
+];
+
+const chipsEl = document.getElementById("chips"), listEl = document.getElementById("list"), sortEl = document.getElementById("sort");
+let theme = "all";
+const counts = IDEAS.reduce((a, i) => (a[i.th] = (a[i.th] || 0) + 1, a), {});
+[["all", "All", IDEAS.length], ...Object.entries(TH).map(([k, v]) => [k, v.name, counts[k]])].forEach(([k, name, n]) => {
+  const b = document.createElement("button");
+  b.className = "chip"; b.type = "button"; b.dataset.k = k;
+  b.setAttribute("aria-pressed", k === theme);
+  b.innerHTML = `${name}<span class="n">${n}</span>`;
+  b.onclick = () => { theme = k; chipsEl.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.k === k)); render(); };
+  chipsEl.appendChild(b);
+});
+const pips = (n, c) => `<span class="pips" style="--pc:${c}">${[1,2,3].map(i => `<span class="pip${i <= n ? " on" : ""}"></span>`).join("")}</span>`;
+const sorters = {
+  rank: (a, b) => a.rank - b.rank,
+  impact: (a, b) => b.impact - a.impact || a.rank - b.rank,
+  effort: (a, b) => a.effort - b.effort || a.rank - b.rank,
+  risk: (a, b) => a.risk - b.risk || a.rank - b.rank,
+  value: (a, b) => (b.impact / b.effort) - (a.impact / a.effort) || a.rank - b.rank,
+};
+const open = new Set();
+function render() {
+  const items = IDEAS.filter(i => theme === "all" || i.th === theme).sort(sorters[sortEl.value]);
+  listEl.innerHTML = items.map(i => {
+    const th = TH[i.th];
+    const links = i.links ? `<dt>Links</dt><dd>${i.links.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join("<br>")}</dd>` : "";
+    return `<article class="idea${open.has(i.id) ? " open" : ""}" data-id="${i.id}">
+      <button type="button" aria-expanded="${open.has(i.id)}" aria-controls="d-${i.id}">
+        <span class="tag-theme" style="--c:${th.c}">${th.name}</span>
+        <span><h3>${i.t}</h3><p class="line">${i.line}</p><span class="status">${i.status}</span></span>
+        <span class="meters">
+          <span class="k">impact</span>${pips(i.impact, "var(--amber)")}
+          <span class="k">effort</span>${pips(i.effort, "var(--cyan)")}
+          <span class="k">look risk</span>${pips(i.risk, "var(--magenta)")}
+        </span>
+      </button>
+      <div class="detail" id="d-${i.id}">
+        <dl class="kv">
+          <dt>What it is</dt><dd>${i.what}</dd>
+          <dt>Why for WZRD</dt><dd>${i.why}</dd>
+          <dt>Where it hooks in</dt><dd>${i.hook}</dd>
+          <dt>Expected effect</dt><dd>${i.effect}</dd>
+          <dt>Risk to the look</dt><dd>${i.lrisk}</dd>
+          <dt>Effort and GPU</dt><dd>${i.cost}</dd>
+          <dt>Try first</dt><dd class="first">${i.first}</dd>
+          ${links}
+        </dl>
+      </div>
+    </article>`;
+  }).join("");
+  listEl.querySelectorAll(".idea > button").forEach(btn => btn.onclick = () => {
+    const art = btn.parentElement, id = art.dataset.id;
+    open.has(id) ? open.delete(id) : open.add(id);
+    art.classList.toggle("open"); btn.setAttribute("aria-expanded", open.has(id));
+  });
+}
+sortEl.onchange = render;
+render();
+
+// ---- diagram: the loop ring (real window positions from sampling.looped_windows, 56 frames) ----
+const NS = "http://www.w3.org/2000/svg";
+const N = 56, L = 16, CX = 448, CY = 250, R = 112;
+const ring = document.getElementById("ring");
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent.appendChild(e); return e; };
+const ang = f => (-90 + f / N * 360) * Math.PI / 180;
+const pt = (f, r) => [CX + r * Math.cos(ang(f)), CY + r * Math.sin(ang(f))];
+for (let f = 0; f < N; f++) {
+  const [x1, y1] = pt(f, R - 22), [x2, y2] = pt(f, R - (f % 8 === 0 ? 34 : 28));
+  el("line", { x1, y1, x2, y2, stroke: f === 0 ? "#e6e1d6" : "#4a463f", "stroke-width": f === 0 ? 2 : 1 }, ring);
+}
+const [lx, ly] = pt(0, R - 46);
+el("text", { x: lx, y: ly + 4, "text-anchor": "middle", class: "t-dim", "font-size": 11 }, ring).textContent = "frame 0";
+const center = el("text", { x: CX, y: CY - 6, "text-anchor": "middle", class: "t-head", "font-size": 20 }, ring);
+center.textContent = "56 frames";
+const sub = el("text", { x: CX, y: CY + 16, "text-anchor": "middle", class: "t-dim", "font-size": 12.5 }, ring);
+sub.textContent = "7 s at 8 fps, looped";
+const sub2 = el("text", { x: CX, y: CY + 34, "text-anchor": "middle", class: "t-mono", "font-size": 11.5 }, ring);
+const winG = el("g", {}, ring);
+const COLS = ["#ffb04a", "#46d2e6", "#f0559e"];
+const STARTS = [[0, 11, 22, 33, 44, 55], [28, 39, 50, 5, 16, 27], [14, 25, 36, 47, 2, 13]]; // steps 1–3 (ordered_halving offsets)
+function arc(s) {
+  const a = pt(s, R), b = pt(s + L, R);
+  return `M${a[0]},${a[1]} A${R},${R} 0 0 1 ${b[0]},${b[1]}`;
+}
+let step = 0;
+function drawWindows() {
+  winG.innerHTML = "";
+  STARTS[step % 3].forEach((s, i) => el("path", { d: arc(s), class: "win", stroke: COLS[i % 3] }, winG));
+  sub2.textContent = `96 frame-evals a step`;
+  document.getElementById("stepBtn").textContent = `Step ${step + 1} of 10: show next`;
+}
+drawWindows();
+document.getElementById("stepBtn").onclick = () => { step = (step + 1) % 10; drawWindows(); };
+
+// ---- diagram: time bar ----
+const bar = document.getElementById("bar");
+const STAGES = [
+  ["inputs, masks, models, preprocessor", 3.5, "#5f5b54"],
+  ["first-pass sampling", 38, "#ffb04a"],
+  ["decode + levels", 1.2, "#5f5b54"],
+  ["latent upscale pass", 23, "#f0559e"],
+  ["ESRGAN", 5, "#46d2e6"],
+  ["RIFE", 3.5, "#46d2e6"],
+  ["encode", 6, "#5f5b54"],
+];
+const total = STAGES.reduce((a, s) => a + s[1], 0), X0 = 22, W = 1156, Y = 510;
+let x = X0, below = 0;
+STAGES.forEach(([name, s, c]) => {
+  const w = s / total * W;
+  el("rect", { x: x + 1, y: Y, width: Math.max(w - 2, 2), height: 26, rx: 4, fill: c, opacity: c === "#5f5b54" ? .55 : .9 }, bar);
+  if (w > 100) {
+    el("text", { x: x + 8, y: Y + 18, "font-size": 12.5, fill: "#000", "font-weight": 600 }, bar).textContent = `${name} ${s} s`;
+  } else {
+    const t = el("text", { x: x + w / 2, y: Y + 44 + (below++ % 2) * 16, "font-size": 11, "text-anchor": "middle", class: "t-dim" }, bar);
+    t.textContent = `${name.split(",")[0]} ${s}`;
+  }
+  x += w;
+});
+el("text", { x: X0 + W, y: Y - 6, "text-anchor": "end", class: "t-dim", "font-size": 12 }, bar).textContent = `≈ ${Math.round(total)} s, about $0.07 at production's GPU price`;
+</script>
+</body>
+</html>

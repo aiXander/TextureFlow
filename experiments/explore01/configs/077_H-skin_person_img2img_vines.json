@@ -1,0 +1,41 @@
+{
+  "id": "077_H-skin_person_img2img_vines",
+  "group": "H-skin",
+  "tier": 2,
+  "intent": "guitarist img2img 0.85 + Depth, vines/clover",
+  "varies": {},
+  "anchor": null,
+  "est_s": 292,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": true,
+    "control_input": "person.jpg",
+    "preprocessor1": "DepthAnythingV2Preprocessor",
+    "controlnet_strength1": 0.45,
+    "denoise": 0.85,
+    "seed": 5102,
+    "images": [
+      "vines.jpg",
+      "clover.jpg"
+    ],
+    "output_width": 784,
+    "output_height": 1168
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "person.jpg": "test_inputs/person.jpg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

@@ -1,0 +1,50 @@
+{
+  "id": "092_K-wild_w05",
+  "group": "K-wild",
+  "tier": 3,
+  "intent": "wildcard: random combo inside the good ranges",
+  "varies": {},
+  "anchor": null,
+  "est_s": 323,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 4.8,
+    "motion_scale": 1.16,
+    "loop_noise": 0.0,
+    "use_controlnet1": true,
+    "mapping_mode": "horizontal_stripes_up",
+    "ip_adapter_weight_type": "linear",
+    "seed": 2000736375,
+    "style_softness": 0.05,
+    "style_blend": "attention",
+    "control_input": "color_canny.gif",
+    "preprocessor1": "CannyEdgePreprocessor",
+    "controlnet_strength1": 0.56,
+    "style_paths": "1>2, 4>3",
+    "style_hold": 0.57,
+    "images": [
+      "vines.jpg",
+      "crowd.jpg",
+      "clover.jpg",
+      "foam.jpg"
+    ],
+    "output_width": 1280,
+    "output_height": 720
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "color_canny.gif": "test_inputs/animations/color_canny.gif",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

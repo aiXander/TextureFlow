@@ -1,0 +1,22 @@
+{
+  "style_images": [
+    "000000_img_00019.jpg",
+    "000001_img_00021.jpg",
+    "000002_img_00024.jpg"
+  ],
+  "width": 384,
+  "height": 384,
+  "controlnet1_strength": 0.5,
+  "controlnet2_strength": 0.0,
+  "ipadapter_weight_type": "linear",
+  "denoise": 1.0,
+  "motion_scale": 1.1,
+  "output_filename": [
+    true,
+    [
+      "/root/output/TextureFlow_00002.png",
+      "/root/output/TextureFlow_00002.mp4"
+    ]
+  ],
+  "ipadapter_weight": 1.25
+}

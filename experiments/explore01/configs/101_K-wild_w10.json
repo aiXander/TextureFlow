@@ -1,0 +1,44 @@
+{
+  "id": "101_K-wild_w10",
+  "group": "K-wild",
+  "tier": 3,
+  "intent": "wildcard: random combo inside the good ranges",
+  "varies": {},
+  "anchor": null,
+  "est_s": 255,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.44,
+    "base_model": "SD15/darkSushiMixMix_225D.safetensors",
+    "n_seconds": 10.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 6.8,
+    "motion_scale": 1.29,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "mapping_mode": "pushing_segments_clockwise",
+    "ip_adapter_weight_type": "linear",
+    "seed": 1174925642,
+    "style_softness": 0.05,
+    "style_blend": "attention",
+    "images": [
+      "clover.jpg",
+      "vines.jpg",
+      "crowd.jpg",
+      "foam.jpg"
+    ],
+    "output_width": 960,
+    "output_height": 960
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "foam.jpg": "test_inputs/style_images/297334a82bfaed6d39798350cf9cf2e4.jpeg",
+    "vines.jpg": "test_inputs/style_images/d5a51c365e18d46b2a65a950466ac4a5.jpeg"
+  }
+}

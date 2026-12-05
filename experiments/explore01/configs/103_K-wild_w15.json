@@ -1,0 +1,40 @@
+{
+  "id": "103_K-wild_w15",
+  "group": "K-wild",
+  "tier": 3,
+  "intent": "wildcard: random combo inside the good ranges",
+  "varies": {},
+  "anchor": null,
+  "est_s": 312,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.46,
+    "base_model": "SD15/darkSushiMixMix_225D.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 3.1,
+    "motion_scale": 1.14,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "mapping_mode": "pushing_segments_counter_clockwise",
+    "ip_adapter_weight_type": "linear",
+    "seed": 1471036665,
+    "style_softness": 0.2,
+    "style_blend": "tokens",
+    "images": [
+      "clover.jpg",
+      "crowd.jpg"
+    ],
+    "output_width": 1280,
+    "output_height": 720
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "style_images": [
+    "000000_53c044a1d7fcc46587ba82ff95c1241f56a4b1d62f95241569d26a15d7aff39a_2560.webp",
+    "000001_66890d4e0d7d975d4a10e0dc9ba0b9e61d15d2deaaf1ceeb0c5a372f8f50e122_2560.webp",
+    "000002_c0379a280e07ab777193b4148e652bb1f830c1f757fd09d35e824b62c12050b9_2560.webp"
+  ],
+  "width": 384,
+  "height": 384,
+  "controlnet1_strength": 0.5,
+  "controlnet2_strength": 0.0,
+  "ipadapter_weight_type": "linear",
+  "denoise": 1.0,
+  "motion_scale": 1.1,
+  "output_filename": [
+    true,
+    [
+      "/root/output/TextureFlow_00001.png",
+      "/root/output/TextureFlow_00001.mp4"
+    ]
+  ],
+  "ipadapter_weight": 1.25
+}

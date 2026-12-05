@@ -1,0 +1,43 @@
+{
+  "id": "073_F-shape_wide_canny_ultrawide",
+  "group": "F-shape",
+  "tier": 2,
+  "intent": "2:1 stripes + disc, Canny, ultra-wide 2:1 output (projection band)",
+  "varies": {},
+  "anchor": null,
+  "est_s": 302,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1280,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 12.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": true,
+    "control_input": "wide.png",
+    "preprocessor1": "CannyEdgePreprocessor",
+    "controlnet_strength1": 0.45,
+    "seed": 3001,
+    "mapping_mode": "vertical_stripes_right",
+    "images": [
+      "crowd.jpg",
+      "lava.jpg",
+      "clover.jpg"
+    ],
+    "output_width": 1360,
+    "output_height": 672
+  },
+  "files": {
+    "clover.jpg": "test_inputs/style_images/e009962c3ef89db31daa23b3325dc177.jpeg",
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg",
+    "wide.png": "test_inputs/wide.png"
+  }
+}

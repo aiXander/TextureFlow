@@ -1,0 +1,34 @@
+{
+  "id": "087_J-format_single_crowd_hd1536",
+  "group": "J-format",
+  "tier": 3,
+  "intent": "one style (crowd), upscale 1536, 8 s",
+  "varies": {},
+  "anchor": null,
+  "est_s": 267,
+  "args": {
+    "n_steps": 12,
+    "use_upscale": true,
+    "upscale_esrgan": false,
+    "upscale_resolution": 1536,
+    "density": 0.4,
+    "base_model": "SD15/juggernaut_reborn.safetensors",
+    "n_seconds": 8.0,
+    "output_codec": "h264",
+    "rife_multiplier": 3,
+    "auto_levels": 1.0,
+    "nag_scale": 5.0,
+    "motion_scale": 1.1,
+    "loop_noise": 0.0,
+    "use_controlnet1": false,
+    "seed": 7005,
+    "images": [
+      "crowd.jpg"
+    ],
+    "output_width": 1536,
+    "output_height": 864
+  },
+  "files": {
+    "crowd.jpg": "test_inputs/style_images/4e53fe9f168d029d71fab6dc70c80ea1.jpg"
+  }
+}

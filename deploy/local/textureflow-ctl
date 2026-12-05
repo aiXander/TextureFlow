@@ -1,0 +1,162 @@
+#!/usr/bin/python3
+"""textureflow-ctl: status / start of the local job server, for WZRD's hub over SSH.
+
+    ~/.local/bin/textureflow-ctl status
+    ~/.local/bin/textureflow-ctl start
+
+The service is meant to run all the time (enabled at boot; a light aiohttp process: its GPU worker boots on demand and
+exits when idle, and the server itself waits for a busy GPU via `gpu.want`). WZRD runs `start` only when the desktop
+answers SSH but the server doesn't (crashed, stopped by hand). There is no `stop` here on purpose.
+
+Prints ONE JSON line on stdout and exits 0 whenever it could answer (2 = usage error):
+
+    {"result": "ok" | "started" | "already_running" | "error",
+     "service": "active" | "activating" | "deactivating" | "inactive" | "failed" | "not_installed",
+     "gpu_lock": "free" | "service" | "other",  # who holds $TFLAB_STATE/gpu.lock (service = its GPU worker)
+     "holder": {"pid", "cmd"} | null,
+     "want": bool,                              # $TFLAB_STATE/gpu.want exists (the server waits for the GPU)
+     "health": {...} | null,                    # GET /v1/health (null when not active; {error} while not listening)
+     "detail": str | null}
+
+Runs over a non-interactive `ssh` (no login-shell PATH: absolute binaries, stdlib only) and sets XDG_RUNTIME_DIR /
+DBUS_SESSION_BUS_ADDRESS for `systemctl --user` when the session lacks them. Never prints the token.
+Reference: docs/reference/local-gpu.md "Lifecycle from WZRD".
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import urllib.request
+from pathlib import Path
+
+UNIT = "textureflow"
+HOME = Path.home()
+ENVF = HOME / ".config/textureflow/env"
+UNIT_FILE = HOME / ".config/systemd/user/textureflow.service"
+SYSTEMCTL = "/usr/bin/systemctl"
+TAILSCALE = "/usr/bin/tailscale"
+
+
+def _env_file() -> dict[str, str]:
+    out = {}
+    try:
+        for line in ENVF.read_text().splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                out[k.strip()] = v.strip()
+    except OSError:
+        pass
+    return out
+
+
+CONF = _env_file()
+STATE = Path(os.path.expanduser(os.environ.get("TFLAB_STATE") or CONF.get("TFLAB_STATE")
+                                or HOME / ".local/share/textureflow"))
+LOCK, WANT = STATE / "gpu.lock", STATE / "gpu.want"
+
+
+def _systemctl(*args: str) -> subprocess.CompletedProcess:
+    env = dict(os.environ)
+    run = env.setdefault("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}")
+    env.setdefault("DBUS_SESSION_BUS_ADDRESS", f"unix:path={run}/bus")
+    return subprocess.run([SYSTEMCTL, "--user", *args], capture_output=True, text=True, env=env, timeout=40)
+
+
+def service_state() -> str:
+    if not UNIT_FILE.exists():
+        return "not_installed"
+    return _systemctl("is-active", UNIT).stdout.strip() or "unknown"
+
+
+def _cmd(pid: int) -> str | None:
+    try:
+        raw = Path(f"/proc/{pid}/cmdline").read_bytes()
+    except OSError:
+        return None
+    return raw.replace(b"\0", b" ").decode(errors="replace").strip()[:300]
+
+
+def _in_service(pid: int) -> bool:
+    try:
+        return f"/{UNIT}.service" in Path(f"/proc/{pid}/cgroup").read_text()
+    except OSError:
+        return False
+
+
+def gpu_lock() -> tuple[str, dict | None]:
+    """free | service | other, and the holder: the FLOCK on gpu.lock's inode in /proc/locks (read-only, so a
+    status never races a worker taking the lock; the file's own pid line can be stale)."""
+    try:
+        st = LOCK.stat()
+    except FileNotFoundError:
+        return "free", None
+    dev = f"{os.major(st.st_dev):02x}:{os.minor(st.st_dev):02x}:{st.st_ino}"
+    for line in Path("/proc/locks").read_text().splitlines():
+        f = line.split()
+        if len(f) >= 6 and f[1] == "FLOCK" and f[5] == dev:
+            pid = int(f[4])
+            return ("service" if _in_service(pid) else "other"), {"pid": pid, "cmd": _cmd(pid)}
+    return "free", None
+
+
+def _bind() -> str | None:
+    if CONF.get("TFLAB_BIND"):
+        return CONF["TFLAB_BIND"]
+    try:
+        out = subprocess.run([TAILSCALE, "ip", "-4"], capture_output=True, text=True, timeout=5).stdout.split()
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out[0] if out else None
+
+
+def health() -> dict | None:
+    host, tok = _bind(), CONF.get("TFLAB_TOKEN")
+    if not host or not tok:
+        return None
+    req = urllib.request.Request(f"http://{host}:{CONF.get('TFLAB_PORT') or 8790}/v1/health",
+                                 headers={"Authorization": f"Bearer {tok}"})
+    try:
+        with urllib.request.urlopen(req, timeout=3) as r:
+            return json.loads(r.read())
+    except Exception as e:  # noqa: BLE001 (booting / not listening yet: report, don't fail)
+        return {"error": f"{type(e).__name__}: {e}"[:200]}
+
+
+def status(result: str = "ok", detail: str | None = None) -> dict:
+    svc = service_state()
+    lock, holder = gpu_lock()
+    return {"result": result, "service": svc, "gpu_lock": lock, "holder": holder, "want": WANT.exists(),
+            "health": health() if svc == "active" else None, "detail": detail}
+
+
+def start() -> dict:
+    svc = service_state()
+    if svc == "not_installed":
+        return status("error", "the unit is not installed: run deploy/local/install.sh")
+    if svc in ("active", "activating"):
+        return status("already_running")
+    r = _systemctl("start", UNIT)
+    if r.returncode:
+        return status("error", (r.stderr or r.stdout).strip()[:300])
+    return status("started")
+
+
+def main(argv: list[str]) -> int:
+    cmd = argv[0] if argv else "status"
+    if cmd not in ("status", "start") or argv[1:]:
+        print("usage: textureflow-ctl status | start", file=sys.stderr)
+        return 2
+    try:
+        out = {"status": status, "start": start}[cmd]()
+    except Exception as e:  # noqa: BLE001 (always answer one JSON line)
+        out = {"result": "error", "detail": f"{type(e).__name__}: {e}"[:300]}
+    print(json.dumps(out), flush=True)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
