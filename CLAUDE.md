@@ -21,6 +21,10 @@ released from Xander's laptop with `tools/release.sh` (lint → smoke render →
 failure); **a push to `main` deploys nothing** and GitHub holds no Modal credential. The lab app `textureflow-lab` (`lab.py`) only exists while
 a `modal run` is going.
 
+**GitHub:** the public repo `aiXander/TextureFlow` (the local folder keeps the name `textureflow-lab`). It replaced the
+private `aiXander/textureflow-lab`, whose history holds the attacker's workflow from the 2026-11 compromise: never
+push its old branches or commits here (they share no history with `main`, so only a force-push could).
+
 ### How TextureFlow is wired into WZRD (`~/Documents/GitHub/Gigabrain/VJ/WZRD`)
 
 - **Production endpoint:** this repo's `deploy.py` — app `textureflow`, class `TextureFlow`, method
@@ -48,6 +52,11 @@ a `modal run` is going.
   (`docs/TODO/research-roadmap.md`).
 
 ## Blast radius
+
+**This repo is public: every push publishes.** Keys go in the gitignored `.env` (template `.env.example`, loaded by
+`tflab/env.py`), never in code, docs or commit messages. Don't commit IP addresses, tailnet hostnames, tokens, personal
+emails or paths outside the repo's own conventions, other people's private infra (Eden's buckets), or rows from
+`library.db`; write `<desktop>` for the 3090's address. `gitleaks git .` before a push that touches config or docs.
 
 **Free to run without asking:** lint, local scripts, reading anything (incl. WZRD's code/docs and
 `library.db` read-only), and Modal runs that stay small — `run` on any case, `ab` / `parity` on one case
