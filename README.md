@@ -60,7 +60,7 @@ Every argument, with its default, range and a plain-language note on what it doe
 | [`reference/`](reference/) | The original ComfyUI graph, frozen: the fixed point every change is measured against |
 | [`lab.py`](lab.py) | Modal app for experiments: render, A/B against baselines, pixel-parity against the frozen graph, GPU benchmarks |
 | [`deploy.py`](deploy.py) | The production endpoint (Modal, RTX PRO 6000, GPU memory snapshots for fast cold starts) |
-| [`tflab/server.py`](tflab/server.py) | A small HTTP job server for rendering on a local GPU (tested on an RTX 3090) |
+| [`tflab/local.py`](tflab/local.py), [`tflab/server.py`](tflab/server.py) | Rendering on your own GPU: a CLI, and a small HTTP job server for other machines |
 | [`tools/`](tools/) | Contact sheets of renders, procedural looping drive clips, a review UI for rating batches, release script |
 
 **The rule that keeps it honest:** a refactor or speed-up must keep the first-pass video *pixel-identical* to the
@@ -70,19 +70,43 @@ measurements in [`docs/reference/benchmarks.md`](docs/reference/benchmarks.md).
 
 ## Running it
 
-You need [uv](https://docs.astral.sh/uv/) and a [Modal](https://modal.com) account (or an NVIDIA GPU with ≥ 24 GB for
-the local backend). Weights are listed with URLs and checksums in [`models.json`](models.json).
+TextureFlow runs on **your own NVIDIA GPU, no cloud account needed**. [Modal](https://modal.com) is optional: it's how
+the hosted endpoint and the lab's A/B and parity tooling render remotely.
+
+### Locally (Linux + NVIDIA GPU)
+
+Tested on Ubuntu 24.04 with an RTX 3090 (24 GB). Weights need ~23 GB of disk.
 
 ```bash
+sudo apt install git git-lfs ffmpeg libgl1 libglib2.0-0 libmagic1 libegl1 build-essential pkg-config libcairo2-dev
+git clone https://github.com/aiXander/TextureFlow && cd TextureFlow
 uv sync
-uv run modal run lab.py::run --case smoke            # one render → results/run/smoke/
-uv run modal run lab.py::parity --only q1            # lab vs the frozen original graph, frame by frame
-uv run tools/look.py results/run/smoke/output_video.mp4    # one video → one contact sheet + stats
+uv run tools/local_setup.py              # builds the CUDA venv → ~/.local/share/textureflow/venv
+uv run python -m tflab.weights fetch     # downloads every weight from its public source, sha256-checked
+
+PY=~/.local/share/textureflow/venv/bin/python
+$PY -m tflab.local run --case smoke                   # one test render → results/local/smoke/
+$PY tools/local_batch.py examples results/mine        # your own loops: one JSON config per render
 ```
 
-The commands in this repo pass `--env wzrd`, the Modal environment it runs in; use your own. The weights volume is
-filled by `comfyui_app/app.py::download_models`. Optional download keys (`CIVITAI_TOKEN`, `HF_TOKEN`) go in a
-gitignored `.env`: copy [`.env.example`](.env.example). Local GPU setup: [`docs/reference/local-gpu.md`](docs/reference/local-gpu.md).
+A config is the render's args plus the local files they name; start from
+[`examples/first_loop.json`](examples/first_loop.json) and swap in your own style images. Every arg, with its range and
+what it does visually, is in [`tflab/spec.yaml`](tflab/spec.yaml). `--dry-run` validates configs without a GPU.
+To render from other machines, the same code runs as a small HTTP job server (`deploy/local/install.sh`, details in
+[`docs/reference/local-gpu.md`](docs/reference/local-gpu.md)).
+
+### On Modal (optional, remote GPUs)
+
+```bash
+uv run modal run lab.py::run --case smoke            # one render on a cloud GPU → results/run/smoke/
+uv run modal run lab.py::parity --only q1            # lab vs the frozen original graph, frame by frame
+```
+
+The commands in this repo's docs pass `--env wzrd`, the Modal environment it runs in; use your own. The weights volume
+is filled once by `comfyui_app/app.py::download_models`. `deploy.py` is the hosted endpoint.
+
+Optional download keys (`CIVITAI_TOKEN`, `HF_TOKEN`) go in a gitignored `.env`: copy [`.env.example`](.env.example).
+`uv run tools/look.py <video>` turns any render into one contact sheet + stats.
 
 This is a personal lab, shared as-is: expect sharp edges, opinionated defaults, and docs written mostly for the
 coding agents that work on it (start at [`CLAUDE.md`](CLAUDE.md) if you're one).

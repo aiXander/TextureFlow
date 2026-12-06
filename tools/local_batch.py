@@ -99,7 +99,15 @@ def _note(log, row: dict, msg: str) -> None:
 
 
 def load(cfg_dir: Path) -> list[dict]:
-    return [json.loads(p.read_text()) for p in sorted(cfg_dir.rglob("*.json"))]
+    """A minimal config is `{"args": {...}, "files": {name: path}}`; the bookkeeping keys get defaults."""
+    cfgs = []
+    for p in sorted(cfg_dir.rglob("*.json")):
+        c = json.loads(p.read_text())
+        for k, v in {"id": p.stem, "group": "", "intent": "", "varies": {}, "anchor": None, "est_s": 120,
+                     "files": {}}.items():
+            c.setdefault(k, v)
+        cfgs.append(c)
+    return cfgs
 
 
 def dest(out: Path, c: dict) -> Path:

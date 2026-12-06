@@ -1,0 +1,15 @@
+{
+  "args": {
+    "images": ["ripples.jpg", "lava.jpg"],
+    "n_seconds": 6.0,
+    "output_width": 768,
+    "output_height": 432,
+    "use_upscale": false,
+    "upscale_esrgan": false,
+    "seed": 42
+  },
+  "files": {
+    "ripples.jpg": "test_inputs/style_images/462f97a1c7b798a779345a7274594fcc.jpg",
+    "lava.jpg": "test_inputs/style_images/8b7cf6fa04bee53eb9d6ebc12a9fdda1.jpg"
+  }
+}

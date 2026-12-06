@@ -19,16 +19,24 @@ from __future__ import annotations
 
 import argparse
 import math
+import shutil
 import subprocess
 from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
-FFMPEG = "/usr/bin/ffmpeg"
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 FPS = 8
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"  # Linux; elsewhere Pillow's own font
 PALETTE = [(230, 40, 40), (40, 200, 60), (40, 80, 230), (240, 210, 30), (200, 40, 220), (30, 210, 220)]
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    try:
+        return ImageFont.truetype(FONT, size)
+    except OSError:
+        return ImageFont.load_default(size)
 
 
 def grid(w, h):
@@ -140,10 +148,10 @@ def pat_text(t, w, h, a):
     img = Image.new("L", (w, h), 0)
     d = ImageDraw.Draw(img)
     size = int(h * 0.55 * (1 + 0.1 * e))
-    font = ImageFont.truetype(FONT, size)
+    font = _font(size)
     while d.textlength(a.text, font=font) > w * 0.92:
         size = int(size * 0.92)
-        font = ImageFont.truetype(FONT, size)
+        font = _font(size)
     d.text((w / 2, h / 2), a.text, fill=255, font=font, anchor="mm")
     return np.asarray(img, np.float32) / 255
 

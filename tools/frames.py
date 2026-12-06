@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -36,8 +37,15 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-FFMPEG = "/usr/bin/ffmpeg"
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
+FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
+FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"  # Linux; elsewhere Pillow's own font
+
+
+def _font(size: int) -> ImageFont.FreeTypeFont:
+    try:
+        return ImageFont.truetype(FONT, size)
+    except OSError:
+        return ImageFont.load_default(size)
 
 
 def probe(path: Path) -> dict:
@@ -102,7 +110,7 @@ def burst(path: Path, start: float, count: int, size: int) -> tuple[list[Image.I
 
 
 def sheet(rows: list[tuple[str, list[Image.Image], list[float]]], cols: int | None) -> Image.Image:
-    font = ImageFont.truetype(FONT, 13)
+    font = _font(13)
     head, lab, pad = 20, 16, 4
     blocks = []  # (header, [(img, t)]) chunked into rows of `cols`
     for title, imgs, ts in rows:
@@ -130,7 +138,7 @@ def sheet(rows: list[tuple[str, list[Image.Image], list[float]]], cols: int | No
 
 
 def grid_sheet(a) -> None:
-    font = ImageFont.truetype(FONT, 12)
+    font = _font(12)
     tiles = []
     for v in a.videos:
         frames = decode(v, a.size)

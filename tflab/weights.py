@@ -5,9 +5,10 @@ verify every one against `models.json`'s sha256. Runs in the dev env (stdlib onl
     uv run python -m tflab.weights fetch --verify   # also re-hash files already present
     uv run python -m tflab.weights verify           # hash everything, fetch nothing
 
-Source order per missing file: a READ-ONLY `modal volume get --env wzrd textureflow-models` (needs Modal auth in
-the aixander workspace), then the public `url`
-(civitai with `~/.civitai_key`). Never writes to the volume (`comfyui_app/app.py::download_models` owns it).
+Source order per missing file: a READ-ONLY `modal volume get --env wzrd textureflow-models` (only when Modal is
+logged in: Xander's workspace), then the public `url` (civitai with `~/.civitai_key`), then for `url: generate` rows
+(the black fallback control clip, the white fallback mask) a local ffmpeg render; those skip the sha256 check.
+So no Modal account is needed. Never writes to the volume (`comfyui_app/app.py::download_models` owns it).
 """
 
 from __future__ import annotations
@@ -38,7 +39,27 @@ def sha256(p: Path) -> str:
     return h.hexdigest()
 
 
+def _modal_logged_in() -> bool:
+    return bool(os.environ.get("MODAL_TOKEN_ID")) or (Path.home() / ".modal.toml").exists()
+
+
+def _generate(row: dict, dest: Path) -> bool:
+    """The placeholder inputs `comfyui_app/app.py::_generate_dummy` makes: 2 s of black, or a white frame."""
+    if row["url"] != "generate":
+        return False
+    color = "black:s=512x512:d=2:r=8" if dest.suffix == ".mp4" else "white:s=512x512"
+    extra = ["-pix_fmt", "yuv420p"] if dest.suffix == ".mp4" else ["-frames:v", "1"]
+    r = subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", f"color={color}", *extra, str(dest)],
+                       capture_output=True, text=True)
+    if r.returncode:
+        print(f"  generate: {r.stderr.strip()[-200:]}")
+        dest.unlink(missing_ok=True)
+    return dest.exists()
+
+
 def _from_volume(row: dict, dest: Path) -> bool:
+    if not _modal_logged_in():
+        return False
     tmp = dest.with_name(dest.name + ".part")
     tmp.unlink(missing_ok=True)
     r = subprocess.run([sys.executable, "-m", "modal", "volume", "get", "--env", "wzrd", VOLUME, row["path"],
@@ -80,18 +101,19 @@ def run(fetch: bool, rehash: bool) -> int:
         status = "present"
         if not dest.exists() and fetch:
             dest.parent.mkdir(parents=True, exist_ok=True)
-            status = ("volume" if _from_volume(row, dest) else "url" if _from_url(row, dest) else "MISSING")
+            status = ("volume" if _from_volume(row, dest) else "url" if _from_url(row, dest)
+                      else "generated" if _generate(row, dest) else "MISSING")
         if not dest.exists():
             print(f"MISSING   {row['path']}")
             bad += 1
             continue
         if status == "present" and not rehash:
-            ok_size = row.get("bytes") in (None, dest.stat().st_size)
+            ok_size = row["url"] == "generate" or row.get("bytes") in (None, dest.stat().st_size)
             print(f"{'present' if ok_size else 'SIZE?':9} {row['path']}")
             bad += not ok_size
             continue
         digest = sha256(dest)
-        ok = not row.get("sha256") or digest == row["sha256"]
+        ok = row["url"] == "generate" or not row.get("sha256") or digest == row["sha256"]
         status = "verified" if status == "present" else status
         print(f"{status if ok else 'MISMATCH':9} {row['path']}  {dest.stat().st_size / 1e9:.2f} GB"
               + ("" if ok else f"  got {digest}, want {row['sha256']}"))
