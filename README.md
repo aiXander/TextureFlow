@@ -30,6 +30,13 @@ prompt (optional) ────────────────────�
   With several styles, each one owns a region of the frame, and the region borders drift over time.
 - **Shape when you want it.** A control image, GIF or video adds structure through ControlNet (or img2img via
   `denoise`). Without one, it free-runs and almost always looks good.
+
+<p align="center"><img src="docs/media/shape_control.webp" width="800" alt="The words 'Shape Control' grown out of driftwood, sea foam and pine branches, looping"><br>
+<sub><b>Shape control:</b> a text image as the control input, two style images filling it with driftwood, surf and pine.</sub></p>
+
+<p align="center"><img src="docs/media/mapping_modes.webp" width="800" alt="Eight animated style masks (top) and the renders they produce (bottom): a portrait and sunflowers trading places in circles, segments, rectangles and stripes"><br>
+<sub><b>Style mapping:</b> the same two styles under eight of the <code>mapping_mode</code> patterns. Top: the animated mask; bottom: the render it steers.</sub></p>
+
 - **Perfect loops.** AnimateDiff's context windows wrap around the end of the clip, so the last frame flows into the
   first.
 - **Show-ready output.** First pass at low resolution, a latent upscale pass, ESRGAN, RIFE interpolation to 32 fps,
