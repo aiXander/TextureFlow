@@ -7,6 +7,9 @@ generator built for VJ loops and projection mapping: give it 1–6 style images 
 clip to follow, and it renders an abstract, morphing loop that ends exactly where it begins, ready to play on repeat
 or wrap around a physical surface.
 
+<p align="center"><a href="https://www.youtube.com/watch?v=NSQLVNAe5Hc"><img src="https://i.ytimg.com/vi/NSQLVNAe5Hc/hqdefault.jpg" width="480" alt="Video: TextureFlow, create insane VJ loops with full control over shape and texture"></a><br>
+<sub>▶ <b><a href="https://www.youtube.com/watch?v=NSQLVNAe5Hc">Watch the video walkthrough</a></b>: what TextureFlow does, with full control over shape and texture (Arxiv Insights).</sub></p>
+
 It started as a large ComfyUI graph. This repo is that graph rewritten as **one plain-Python function** over
 vendored, editable copies of every line of node code it runs, with a harness that renders any change next to the
 frozen original on the same GPU. The diffusion core now runs in plain PyTorch with no ComfyUI at all, and
